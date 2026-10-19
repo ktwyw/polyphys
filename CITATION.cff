@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "polyphys: elementary polymer physics in Python for teaching and practice"
+type: software
+authors:
+  - family-names: "Wang"
+    given-names: "Yanwei"
+    orcid: "https://orcid.org/0000-0002-8488-9833"
+    email: "wangyanwei@gmail.com"
+    website: "https://github.com/ktwyw"
+version: 0.1.0
+date-released: 2026-10-19
+license: MIT
+repository-code: "https://github.com/ktwyw/polyphys"
+keywords:
+  - polymer physics
+  - polymer science
+  - Flory-Huggins theory
+  - rubber elasticity
+  - polymer dynamics
+  - viscoelasticity
+  - glass transition
+  - polymer crystallization
+  - education

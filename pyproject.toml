@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "polyphys"
+version = "0.1.0"
+description = "Elementary polymer physics in pure Python: chain statistics, solutions, networks, dynamics, viscoelasticity, glass transition and crystallisation."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Yanwei Wang", email = "wangyanwei@gmail.com" }]
+keywords = ["polymer physics", "polymer science", "Flory-Huggins", "rubber elasticity", "reptation", "viscoelasticity", "glass transition", "crystallization", "scattering", "education", "chemical engineering", "materials science"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = []
+
+[project.optional-dependencies]
+examples = ["numpy", "matplotlib"]
+dev = ["pytest>=7", "pytest-cov", "ruff"]
+notebooks = ["jupyter", "numpy", "matplotlib"]
+course = ["numpy", "matplotlib", "sympy"]
+showcase = ["numpy", "scipy", "matplotlib", "pillow"]
+apps = ["streamlit", "numpy", "matplotlib"]
+all = ["numpy", "scipy", "matplotlib", "pillow", "sympy", "streamlit", "jupyter"]
+
+[project.scripts]
+polyphys = "polyphys.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ktwyw/polyphys"
+Issues = "https://github.com/ktwyw/polyphys/issues"
+Changelog = "https://github.com/ktwyw/polyphys/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src/polyphys"]
+addopts = "-ra --doctest-modules"
+# doctests in the package source are collected too
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+extend-exclude = ["notebooks"]  # notebooks are checked by executing them in CI
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# library modules carry long docstring equations and data tables
+"src/polyphys/**" = ["E501"]
+# teaching scripts print wide result tables from long f-strings
+"course/**" = ["E501"]
+"showcase/**" = ["E501"]
+"examples/**" = ["E501"]
+"docs/**" = ["E501"]
