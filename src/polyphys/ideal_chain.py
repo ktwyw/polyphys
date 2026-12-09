@@ -187,14 +187,23 @@ def wlc_mean_square_end_to_end(contour_length: float, persistence_length: float)
     95000.0
     """
     lp, big_l = persistence_length, contour_length
-    return 2 * lp * big_l - 2 * lp**2 * (1 - math.exp(-big_l / lp))
+    if big_l == 0.0:
+        return 0.0
+    x = big_l / lp
+    if x < 0.05:
+        return big_l**2 * (1.0 - x / 3.0 + x**2 / 12.0 - x**3 / 60.0 + x**4 / 360.0 - x**5 / 2520.0)
+    return 2.0 * lp * big_l + 2.0 * lp**2 * math.expm1(-x)
 
 
 def wlc_radius_of_gyration_squared(contour_length: float, persistence_length: float) -> float:
     """Benoit-Doty <R_g^2> of a worm-like chain [nm^2]."""
     lp, big_l = persistence_length, contour_length
+    if big_l == 0.0:
+        return 0.0
     x = big_l / lp
-    return lp**2 * (x / 3.0 - 1.0 + 2.0 / x - 2.0 / x**2 * (1.0 - math.exp(-x)))
+    if x < 0.05:
+        return (big_l**2 / 12.0) * (1.0 - x / 5.0 + x**2 / 30.0 - x**3 / 210.0 + x**4 / 1680.0 - x**5 / 15120.0)
+    return lp**2 * (x / 3.0 - 1.0 + 2.0 / x + 2.0 * math.expm1(-x) / x**2)
 
 
 def wlc_rigidity_regime(contour_length: float, persistence_length: float) -> str:

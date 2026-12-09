@@ -56,10 +56,19 @@ def test_streamlit_studio_edge_cases(studio):
     at.sidebar.radio(key="page").set_value("Molar-mass distribution").run()
     at.slider(key="mmd_p").set_value(1.0).run()
     assert at.error and not at.exception
-    # a chain shorter than one Kuhn monomer
-    at.sidebar.radio(key="page").set_value("Chain dimensions").run()
-    at.number_input(key="chain_M").set_value(10.0).run()
-    assert at.error and not at.exception
+    # Standard linear solid with G_e = 0 reduces to Maxwell without ZeroDivisionError
+    at.sidebar.radio(key="page").set_value("Viscoelastic models").run()
+    at.selectbox(key="ve_kind").set_value("Standard linear solid").run()
+    at.slider(key="ve_ge").set_value(0.0).run()
+    assert not at.error and not at.exception
+    # DNA overstretching warning above 60 pN is reachable
+    at.sidebar.radio(key="page").set_value("Force–extension").run()
+    at.slider(key="fe_f").set_value(70.0).run()
+    assert not at.exception and len(at.warning) >= 1
+    # High temperature above T_g + 150 K stays on the plotted WLF curve
+    at.sidebar.radio(key="page").set_value("Time–temperature superposition").run()
+    at.slider(key="tts_T").set_value(350.0).run()
+    assert not at.error and not at.exception
 
 
 def test_matplotlib_explorers():
@@ -79,6 +88,10 @@ def test_matplotlib_explorers():
     assert "two phases" in fig.texts[-1].get_text()
     widgets["N"].set_val(50.0)  # shorter chains mix again (chi_c = 2 / N = 0.04)
     assert "miscible" in fig.texts[-1].get_text()
+    widgets["N"].set_val(20.0)  # minimum slider N = 20 must not raise IndexError
+    assert "chi_c" in fig.texts[-1].get_text()
+    phib, _phis, _chis = explorer_flory_huggins.phase_boundary(5.0)
+    assert len(phib) == 1
 
     fig2, sliders, _ = explorer_maxwell.build()
     sliders["G2"].set_val(0.0)

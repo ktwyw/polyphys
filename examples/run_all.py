@@ -16,7 +16,13 @@ OUTPUT = HERE / "output"
 def main() -> int:
     verbose = "--verbose" in sys.argv
     OUTPUT.mkdir(exist_ok=True)
-    env = {**os.environ, "MPLBACKEND": "Agg"}
+    src_dir = str(HERE.parent / "src")
+    py_path = os.environ.get("PYTHONPATH", "")
+    env = {
+        **os.environ,
+        "MPLBACKEND": "Agg",
+        "PYTHONPATH": f"{src_dir}{os.pathsep}{py_path}" if py_path else src_dir,
+    }
     scripts = sorted(p for p in HERE.glob("[0-9][0-9]_*.py"))
     failures = []
     for script in scripts:

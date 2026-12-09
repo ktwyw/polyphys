@@ -47,7 +47,7 @@ ax.set(xlabel="volume fraction of A block, f", ylabel=r"$\chi N$", xlim=(0.05, 0
 ax.set_title("Diblock copolymer morphology map (schematic, mean field)")
 ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), fontsize=7, ncol=3, frameon=False)
 fig.tight_layout()
-fig.savefig("bcp_morphology_map.png", dpi=150)
+fig.savefig("bcp_morphology_map.png", dpi=150, bbox_inches="tight")
 print("Saved bcp_morphology_map.png")
 print("Read the map vertically: cooling (chi N up) a disordered f = 0.3 melt orders at chi N ~ 14.6, while")
 print("an f = 0.1 melt needs chi N ~ 74 - strongly asymmetric diblocks are hard to order at all.")

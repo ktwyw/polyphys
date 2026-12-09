@@ -34,10 +34,10 @@ for r in (1.0, 0.995, 0.99, 0.98, 0.95, 0.90):
 target_xn = 15_000.0 / M0
 r_needed = (target_xn - 1.0) / (target_xn + 1.0)  # (1 + r)/(1 - r) = X_n  at p = 1
 print(f"\nTo cap M_n at 15,000 g/mol (X_n = {target_xn:.0f}) even at full conversion, r = {r_needed:.4f}.")
-moles_bb = 1.0  # mol diamine
-moles_aa = 1.0  # mol diacid
-mono = 0.5 * (moles_bb * 2 / r_needed - 2 * moles_aa) / 1.0  # solve r = 2 N_AA / (2 N_BB + 2 N_mono) for N_mono
-print(f"  with equimolar diacid/diamine this needs {mono:.4f} mol of monofunctional acid per mol of diamine")
+moles_aa = 1.0  # mol diamine (A = -NH2, the minority functional group)
+moles_bb = 1.0  # mol diacid (B = -COOH, paired with monofunctional acetic acid B')
+mono = moles_aa / r_needed - moles_bb  # solve r = 2 N_AA / (2 N_BB + 2 N_B') for N_B'
+print(f"  with equimolar diamine/diacid this needs {mono:.4f} mol of acetic acid per mol of diamine")
 print(f"  check: r = {monofunctional_ratio(moles_aa, moles_bb, mono):.4f}")
 p_needed = conversion_for_degree(100.0, r_needed)
 print(

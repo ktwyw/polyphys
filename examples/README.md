@@ -52,13 +52,13 @@ if matplotlib is missing. Every other script uses the standard library only.
 | 18 | `18_critical_point_and_theta_temperature.py` | Critical temperature vs. chain length and the theta temperature (Shultz-Flory plot) |
 | 19 | `19_phase_diagram_polymer_solution.py` 📈 *(required)* | Binodal and spinodal of polystyrene in cyclohexane vs. temperature |
 | 20 | `20_lever_rule_fractionation.py` | Lever rule after a quench; fractionation of a polydisperse sample |
+| 21 | `21_osmometry_and_second_virial.py` | Membrane osmometry: M_n and the second virial coefficient |
 | 22 | `22_overlap_concentration_and_semidilute_blobs.py` | Overlap concentration, correlation blobs and semidilute osmotic pressure |
 
 ## Characterisation
 
 | # | Script | What it shows |
 |---|---|---|
-| 21 | `21_osmometry_and_second_virial.py` | Membrane osmometry: M_n and the second virial coefficient |
 | 23 | `23_intrinsic_viscosity_huggins_kraemer.py` | Intrinsic viscosity by Huggins and Kraemer extrapolation |
 | 24 | `24_mark_houwink_and_universal_calibration.py` | Mark-Houwink relation, viscosity-average M_v and universal SEC calibration |
 | 25 | `25_zimm_plot_light_scattering.py` 📈 *(required)* | Static light scattering: a Zimm plot gives M_w, R_g and A_2 |

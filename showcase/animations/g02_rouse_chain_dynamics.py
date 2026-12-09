@@ -3,7 +3,7 @@
 A bead-spring chain with friction and random kicks (polyphys.simulation.rouse_dynamics) is shown in x-y
 projection; the trail marks its centre of mass, which diffuses with D = kT/(N zeta). Below, the x components of
 the Rouse modes X_1 and X_3 show that the whole-chain mode fluctuates slowly (tau_1 = tau_R) while the p = 3
-mode is 9 times faster (tau_p = tau_R / p^2, Week 9; showcase/advanced/a02). A longer run of the same
+mode is 9 times faster (tau_p = tau_R / p^2, Week 11; showcase/advanced/a02). A longer run of the same
 simulator checks tau_1 from the end-to-end vector autocorrelation. Saves rouse_chain_dynamics.gif.
 
 # requires: numpy, matplotlib, pillow

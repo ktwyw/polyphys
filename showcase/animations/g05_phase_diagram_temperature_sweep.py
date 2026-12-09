@@ -4,7 +4,7 @@ A 2 % solution of polystyrene (M = 1000 kg/mol, N = 8762 lattice sites) is coole
 Flory-Huggins phase diagram (chi = 0.2035 + 91.2/T, polyphys.polymers.CHI_PARAMETERS) with the state point and,
 below the binodal, the tie line between the coexisting phases. Right: the free energy of mixing f(phi) with the
 tangent at phi_0 (one phase) or the common tangent (two phases) subtracted, so the double-tangent construction
-becomes a horizontal line touching the curve twice (Week 4; polyphys.solutions.binodal). Prints the lever-rule
+becomes a horizontal line touching the curve twice (Week 5; polyphys.solutions.binodal). Prints the lever-rule
 phase amounts and checks the common tangent. Saves phase_diagram_temperature_sweep.gif.
 
 # requires: numpy, matplotlib, pillow

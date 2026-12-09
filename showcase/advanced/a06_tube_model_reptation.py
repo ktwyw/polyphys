@@ -21,6 +21,8 @@ import numpy as np  # noqa: E402
 
 from polyphys import POLYMERS, dynamics, viz  # noqa: E402
 
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
 QUICK = os.environ.get("POLYPHYS_QUICK") == "1"
 rng = np.random.default_rng(5)
 t_start = time.perf_counter()
@@ -69,7 +71,7 @@ print(
 mc = {}
 for Z in Zs:
     t, psi, tau_th = reptation_mc(Z)
-    tau_int = 12 / np.pi**2 * np.trapezoid(psi, t)  # int psi dt = (pi^2/12) tau_d
+    tau_int = 12 / np.pi**2 * _trapezoid(psi, t)  # int psi dt = (pi^2/12) tau_d
     late = (psi < 0.3) & (psi > 0.01)
     slope = np.polyfit(t[late], np.log(psi[late]), 1)[0]
     mc[Z] = (t, psi, tau_th, tau_int, -1 / slope)
@@ -94,8 +96,8 @@ eta_expo = np.polyfit(np.log(masses), np.log(etas), 1)[0]
 tau_d = taus[masses.searchsorted(2e5)]
 tt = np.geomspace(1e-6, 30, 4000) * tau_d
 G = np.array([dynamics.reptation_modulus(x, G_N, tau_d) for x in tt])
-eta_num = np.trapezoid(G, tt)
-J_e_num = np.trapezoid(G * tt, tt) / eta_num**2
+eta_num = _trapezoid(G, tt)
+J_e_num = _trapezoid(G * tt, tt) / eta_num**2
 eta_lib = dynamics.reptation_viscosity(G_N, tau_d)
 
 print()

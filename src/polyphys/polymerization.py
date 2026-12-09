@@ -69,12 +69,19 @@ def monofunctional_ratio(moles_aa: float, moles_bb: float, moles_monofunctional:
 def gel_point(f: float, r: float = 1.0, rho: float = 1.0) -> float:
     """Flory-Stockmayer critical conversion for gelation.
 
-    ``f`` is the functionality of the branching units, ``r`` the stoichiometric ratio (A groups /
-    B groups) and ``rho`` the fraction of A groups on branching units: p_c = 1 / sqrt(r (1 + rho (f - 2))).
-    For an A_f homopolymerisation set r = 1, rho = 1 -> p_c = 1 / (f - 1) is obtained from :func:`gel_point_af`.
+    ``f`` is the functionality of the branching units, ``r`` the stoichiometric ratio (minority /
+    majority functional groups, ``0 < r <= 1``) and ``rho`` the fraction of functional groups of
+    the branching type carried by branching units (``0 <= rho <= 1``):
+    p_c = 1 / sqrt(r (1 + rho (f - 2))).
+    Values ``p_c > 1`` mean that the system cannot gel even at complete conversion.
+    For an A_f homopolymerisation, p_c = 1 / (f - 1) is obtained from :func:`gel_point_af`.
     """
     if f < 3:
         raise ValueError("Gelation needs branching units with f >= 3.")
+    if not 0.0 < r <= 1.0:
+        raise ValueError("stoichiometric ratio r must be in (0, 1].")
+    if not 0.0 <= rho <= 1.0:
+        raise ValueError("branch fraction rho must be in [0, 1].")
     return 1.0 / math.sqrt(r * (1.0 + rho * (f - 2.0)))
 
 
@@ -173,6 +180,12 @@ def mayo_lewis(f1: float, r1: float, r2: float) -> float:
     """Instantaneous copolymer composition F_1 from feed fraction f_1 and reactivity ratios."""
     if not 0.0 <= f1 <= 1.0:
         raise ValueError("f1 must be between 0 and 1.")
+    if r1 < 0.0 or r2 < 0.0:
+        raise ValueError("reactivity ratios must be non-negative.")
+    if f1 == 0.0:
+        return 0.0
+    if f1 == 1.0:
+        return 1.0
     f2 = 1.0 - f1
     return (r1 * f1**2 + f1 * f2) / (r1 * f1**2 + 2.0 * f1 * f2 + r2 * f2**2)
 
@@ -200,6 +213,12 @@ def copolymer_type(r1: float, r2: float) -> str:
 
 def mean_sequence_lengths(f1: float, r1: float, r2: float) -> tuple[float, float]:
     """Number-average lengths of M1 and M2 sequences: 1 + r_1 f_1/f_2 and 1 + r_2 f_2/f_1."""
+    if not 0.0 <= f1 <= 1.0:
+        raise ValueError("f1 must be between 0 and 1.")
+    if f1 == 0.0:
+        return 1.0, (math.inf if r2 > 0.0 else 1.0)
+    if f1 == 1.0:
+        return (math.inf if r1 > 0.0 else 1.0), 1.0
     f2 = 1.0 - f1
     return 1.0 + r1 * f1 / f2, 1.0 + r2 * f2 / f1
 

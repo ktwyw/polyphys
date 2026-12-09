@@ -42,7 +42,7 @@ moles_diamine, moles_diacid = 1.000, 1.000
 for mono in (0.0, 0.005, 0.010, 0.020):
     r_eff = monofunctional_ratio(moles_diamine, moles_diacid, mono)  # r = N_A / (N_B + 2 N_B')
     print(
-        f"  {mono * 100:>4.1f} mol % acetic acid: r_eff = {r_eff:.4f}, X_n at p = 0.999 -> {carothers(0.999, r_eff):>6.1f}, limit {step_growth_limit(r_eff):>6.1f}"
+        f"  {mono * 100:>4.1f} mol % acetic acid (per mol diacid): r_eff = {r_eff:.4f}, X_n at p = 0.999 -> {carothers(0.999, r_eff):>6.1f}, limit {step_growth_limit(r_eff):>6.1f}"
     )
 print("Each monofunctional molecule caps one chain end; 1 mol % stops the chain length at ~200 units,")
 print("so molar mass can be set by the recipe independently of how far the reaction is pushed.")

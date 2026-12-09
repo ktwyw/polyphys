@@ -67,7 +67,13 @@ with viz.style("paper"):
         ax1.loglog(ws, [melt.storage_modulus(x) for x in ws], "o", ms=2.8, color=colour[t], zorder=4)
         ax1.loglog(ws, [melt.loss_modulus(x) for x in ws], "o", ms=2.8, mfc="white", color=colour[t], zorder=4)
     ax1.axhline(G_N, ls=":", color="0.4", lw=0.8)
-    ax1.text(2e-4, G_N * 1.25, rf"$G_N^0 = \rho RT/M_e$ = {G_N / 1e6:.2f} MPa", fontsize="x-small", color="0.25")
+    ax1.text(
+        2e-4,
+        G_N * 1.25,
+        rf"$G_N^0 = \frac{{4}}{{5}}\rho RT/M_e$ = {G_N / 1e6:.2f} MPa",
+        fontsize="x-small",
+        color="0.25",
+    )
     # terminal behaviour of the model itself: G' ~ omega^2, G'' ~ omega
     ax1.text(1.5e-1, melt.storage_modulus(1.5e-1) * 0.12, r"$G' \propto \omega^2$", fontsize="x-small", ha="left")
     ax1.text(1e-3, melt.loss_modulus(1e-3) * 4, r"$G'' \propto \omega$", fontsize="x-small", ha="right")

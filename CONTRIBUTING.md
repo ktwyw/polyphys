@@ -44,6 +44,6 @@ so that the test suite can run them on every push; long simulations belong behin
 ## Regenerating documentation assets
 
 ```bash
-python docs/make_figures.py      # README gallery images (run from docs/images)
+python docs/make_figures.py      # README gallery images (writes into docs/images/)
 python docs/validate.py          # docs/VALIDATION.md
 ```

@@ -9,7 +9,7 @@ animations, publication-quality figures and an interactive web app.**
 [![tests](https://github.com/ktwyw/polyphys/actions/workflows/tests.yml/badge.svg)](https://github.com/ktwyw/polyphys/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Core dependencies](https://img.shields.io/badge/core%20dependencies-none-brightgreen.svg)](pyproject.toml)
-[![Validated](https://img.shields.io/badge/validation-110%2F110%20checks-brightgreen.svg)](docs/VALIDATION.md)
+[![Validated](https://img.shields.io/badge/validation-115%2F115%20checks-brightgreen.svg)](docs/VALIDATION.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 <img src="docs/images/spinodal_decomposition.gif" width="780" alt="Spinodal decomposition of a polymer blend computed with the Cahn-Hilliard showcase script">
@@ -294,11 +294,12 @@ Ideas and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Author
 
-**Yanwei Wang** [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--8488--9833-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0002-8488-9833)
+**Yanwei Wang** — School of Engineering, Nazarbayev University, Astana, Kazakhstan [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--8488--9833-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0002-8488-9833)
 
 This is a personal project, developed to support teaching an introductory polymer physics course at
 Nazarbayev University. Interests: multiscale modelling, complex fluids and rheology, and transport phenomena.
 
+[NU Researcher Profile](https://research.nu.edu.kz/en/persons/yanwei-wang/) ·
 [GitHub](https://github.com/ktwyw) ·
 [ORCID](https://orcid.org/0000-0002-8488-9833) ·
 [Google Scholar](https://scholar.google.com/citations?user=PAAv_KMAAAAJ&hl=en) ·

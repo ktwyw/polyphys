@@ -5,7 +5,7 @@ neo-Hookean uniaxial, biaxial and shear response, engineering versus true stress
 finite extensibility. Thermoelasticity: thermoelastic inversion, energetic and entropic contributions to the force.
 Swollen networks and gels: Flory-Rehner swelling, gelation and sol fraction, network defects and entanglements.
 
-**Course learning outcomes:** CLO 3, 2  |  **Assessment:** HW-6
+**Course learning outcomes:** CLO 2, 3  |  **Assessment:** HW-6
 
 **Reading:** R&C Chapter 7 (Sections 7.1-7.6) and Chapter 6 (Sections 6.1-6.4, gelation). Treloar, "The Physics of
 Rubber Elasticity", Chs. 2, 4-6 and 10. Mark & Erman, "Rubberlike Elasticity: A Molecular Primer", Chs. 4-5.

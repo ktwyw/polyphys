@@ -30,10 +30,11 @@ experimental scatter.
 | Flory distribution M_w, p = 0.99 | 19900 | 19900 | 0.00% | 0.0% | exact, X_w = (1+p)/(1-p) | ✅ |
 | Flory distribution M_z, p = 0.99 | 29850 | 29850 | 0.00% | 0.0% | exact, X_z = (1+4p+p^2)/(1-p^2) | ✅ |
 | Poisson dispersity, nu = 99 | 1.0099 | 1.0099 | 0.00% | 0.0% | exact, D = 1 + nu/(nu+1)^2 (Flory 1940) | ✅ |
-| Schulz-Zimm M_w/M_n, k = 1 | 2 | 1.9993 | 0.03% | 0.2% | exact, D = 1 + 1/k | ✅ |
-| Schulz-Zimm M_z/M_w, k = 1 | 1.5 | 1.4982 | 0.12% | 0.2% | exact, (k+2)/(k+1) | ✅ |
+| Schulz-Zimm M_w/M_n, k = 1 | 2 | 2 | 0.00% | 0.2% | exact, D = 1 + 1/k | ✅ |
+| Schulz-Zimm M_z/M_w, k = 1 | 1.5 | 1.5 | 0.00% | 0.2% | exact, (k+2)/(k+1) | ✅ |
 | Schulz-Zimm M_w/M_n, k = 4 | 1.25 | 1.25 | 0.00% | 0.2% | exact, D = 1 + 1/k | ✅ |
 | Schulz-Zimm M_z/M_w, k = 4 | 1.2 | 1.2 | 0.00% | 0.2% | exact, (k+2)/(k+1) | ✅ |
+| Schulz-Zimm M_n, narrow standard k = 400 [g/mol] | 1e+05 | 1e+05 | 0.00% | 0.0% | exact, narrow standard D = 1.0025 | ✅ |
 | Log-normal M_z/M_w = D, D = 2 | 2 | 2 | 0.00% | 0.2% | exact, sigma^2 = ln D | ✅ |
 | M_n of a three-component blend [g/mol] | 17778 | 17778 | 0.00% | 0.0% | exact, M_n = 1 / sum(w_i/M_i) | ✅ |
 
@@ -57,7 +58,8 @@ experimental scatter.
 | Kratky-Porod <R^2>/(2 l_p L), L = 2000 l_p | 1 | 0.9995 | 0.05% | 0.1% | flexible limit, b = 2 l_p | ✅ |
 | Kratky-Porod <R^2>/L^2, L = l_p/1000 | 1 | 0.99967 | 0.03% | 0.1% | rigid-rod limit | ✅ |
 | Benoit-Doty <R_g^2>/(l_p L/3), L = 2000 l_p | 1 | 0.9985 | 0.15% | 0.2% | flexible limit | ✅ |
-| Benoit-Doty <R_g^2>/(L^2/12), L = l_p/1000 | 1 | 1.0005 | 0.05% | 0.1% | rigid-rod limit | ✅ |
+| Benoit-Doty <R_g^2>/(L^2/12), L = l_p/1000 | 1 | 0.9998 | 0.02% | 0.1% | rigid-rod limit | ✅ |
+| Benoit-Doty <R_g^2>/(L^2/12), L = l_p/10^4 | 0.99998 | 0.99998 | 0.00% | 0.0% | Benoit & Doty (1953), 1 - L/(5 l_p) | ✅ |
 | R_g^2(ring) / R_g^2(linear) | 0.5 | 0.5 | 0.00% | 0.0% | Kramers (1946), exact 1/2 | ✅ |
 | Star g-factor, f = 4 arms | 0.625 | 0.625 | 0.00% | 0.0% | Zimm & Stockmayer (1949), (3f-2)/f^2 | ✅ |
 | Gaussian radial distribution normalisation | 1 | 1 | 0.00% | 0.0% | exact, integral = 1 | ✅ |
@@ -96,6 +98,7 @@ experimental scatter.
 | Critical chi_c, N = 10000 | 0.51005 | 0.51005 | 0.00% | 0.0% | Flory (1953), 1/2 + N^-1/2 + 1/2N | ✅ |
 | Symmetric binodal phi', chi N = 2.5 | 0.14479 | 0.14479 | 0.00% | 0.0% | exact, ln((1-phi)/phi) = chi N (1-2phi) | ✅ |
 | Symmetric binodal phi', chi N = 3 | 0.07072 | 0.07072 | 0.00% | 0.0% | exact, ln((1-phi)/phi) = chi N (1-2phi) | ✅ |
+| Strong-segregation symmetric binodal phi', chi N = 50 | 1.9287e-22 | 1.9287e-22 | 0.00% | 0.0% | asymptotic exp(-chi N) | ✅ |
 | FH osmotic pressure, dilute limit [Pa] | 0.22958 | 0.22958 | 0.00% | 0.1% | van 't Hoff, Pi = kT phi/(N v) | ✅ |
 | van 't Hoff Pi, 10 g/L of 100 kg/mol [Pa] | 247.9 | 247.9 | 0.00% | 0.0% | exact, Pi = cRT/M | ✅ |
 | Theta temperature PS/cyclohexane [degC] | 34.5 | 34.439 | 0.18% | 1.0% | Brandrup & Immergut; Fox & Flory (1951) | ✅ |
@@ -110,6 +113,7 @@ experimental scatter.
 | Debye P(x) x/2, x = 10^4 | 1 | 0.9999 | 0.01% | 0.1% | asymptote 2/x | ✅ |
 | Kratky plateau (q R_g)^2 P, q R_g = 100 | 2 | 1.9998 | 0.01% | 0.1% | Gaussian coil, plateau 2 | ✅ |
 | Rod form factor, small qL | 0.99972 | 0.99972 | 0.00% | 0.0% | Guinier, R_g^2 = L^2/12 | ✅ |
+| Rod form factor asymptote (qL / pi) P(q), qL = 10^4 | 1 | 0.99994 | 0.01% | 0.1% | Neugebauer (1943), P -> pi/(qL) | ✅ |
 | Zimm round trip M_w [g/mol] | 1e+06 | 1e+06 | 0.00% | 0.0% | synthetic Zimm grid | ✅ |
 | Zimm round trip R_g [nm] | 40 | 40 | 0.00% | 0.0% | synthetic Zimm grid | ✅ |
 | Zimm round trip A_2 [mol mL/g^2] | 0.0004 | 0.0004 | 0.00% | 0.0% | synthetic Zimm grid | ✅ |
@@ -177,9 +181,10 @@ experimental scatter.
 | Quantity | Reference | polyphys | Error | Tol. | Source | |
 |---|---:|---:|---:|---:|---|:-:|
 | Leibler (chi N)_s, f = 1/2 | 10.495 | 10.495 | 0.00% | 0.0% | Leibler (1980) | ✅ |
-| Leibler peak q* R_g, f = 1/2 | 1.946 | 1.9456 | 0.02% | 0.1% | Leibler (1980) | ✅ |
+| Leibler peak `q* R_g`, f = 1/2 | 1.946 | 1.9456 | 0.02% | 0.1% | Leibler (1980) | ✅ |
 | Symmetric blend chi_c N | 2 | 2 | 0.00% | 0.0% | Flory-Huggins | ✅ |
 | Helfand-Tagami width, chi = 0.04, b = 0.7 nm [nm] | 2.8577 | 2.8577 | 0.00% | 0.0% | Helfand & Tagami (1972) | ✅ |
+| Broseta finite-chain width w(N)/w_inf, chi N = 4 | 1.2371 | 1.2371 | 0.00% | 0.0% | Broseta et al. (1990), Eq. 3.16 | ✅ |
 
 ## Polyelectrolytes
 
@@ -191,4 +196,4 @@ experimental scatter.
 | Manning parameter of DNA, A = 0.17 nm | 4.2 | 4.2051 | 0.12% | 1.0% | Manning (1969, 1978), xi = 4.2 | ✅ |
 | Condensed counterion fraction on DNA | 0.76 | 0.7622 | 0.29% | 1.0% | Manning (1978), 1 - 1/xi = 0.76 | ✅ |
 
-**110 of 110 checks pass.**
+**115 of 115 checks pass.**

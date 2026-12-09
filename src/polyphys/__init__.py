@@ -29,7 +29,7 @@ units             unit conversion
 solvers           root finding, linear systems, curve fitting
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from . import (  # noqa: E402
     blends,

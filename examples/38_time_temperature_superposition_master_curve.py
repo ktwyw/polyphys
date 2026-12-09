@@ -2,7 +2,7 @@
 
 For thermorheologically simple polymers all relaxation times change with temperature by the same
 factor a_T, so G'(omega) measured at temperature T equals the reference curve at omega a_T (after a
-small vertical correction b_T = rho_ref T_ref / (rho T)). Frequency sweeps covering three decades
+small vertical correction b_T = rho_ref T_ref / (rho T)). Frequency sweeps covering four decades
 at several temperatures therefore combine into a master curve covering ten. We generate illustrative
 isotherms of a polystyrene-like melt (WLF behaviour, T_g = 100 degC), recover the shift factors by
 overlapping neighbouring isotherms, and fit the WLF constants. Saves master_curve.png.

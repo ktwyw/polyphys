@@ -78,14 +78,14 @@ with viz.style("paper"):
     lam = np.linspace(0.45, 6.0, 300)
     mpa = 1e-6
     ax2.plot(
-        lam, [uniaxial_stress(x, G_AFF) * mpa for x in lam], color=viz.COLORS["black"], label="affine, $G = \\nu k_BT$"
+        lam, [uniaxial_stress(x, G_AFF) * mpa for x in lam], color=viz.COLORS["black"], label=r"affine, $G = \nu k_BT$"
     )
     ax2.plot(
         lam,
         [uniaxial_stress(x, G_PH) * mpa for x in lam],
         "--",
         color=viz.COLORS["blue"],
-        label="phantom, $G = \\nu k_BT/2$",
+        label=r"phantom, $G = \nu k_BT/2$",
     )
     ax2.plot(
         lam,

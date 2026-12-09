@@ -31,7 +31,7 @@ Flory, *Statistical Mechanics of Chain Molecules*, Chapters 1-3.
 | [`w02_06_radius_of_gyration_architectures.py`](w02_06_radius_of_gyration_architectures.py) | R_g of linear, ring and star chains, checked with numpy random walks | numpy |
 | [`w02_07_worm_like_chain_persistence_length.py`](w02_07_worm_like_chain_persistence_length.py) | Worm-like chain and persistence length: PS, DNA, actin, microtubules | polyphys only |
 | [`w02_08_fractal_dimension.py`](w02_08_fractal_dimension.py) | The ideal coil as a fractal of dimension 2 (sub-chain sizes and mass-radius) | numpy, matplotlib |
-| [`w02_09_pervaded_volume_self_concentration.py`](w02_09_pervaded_volume_self_concentration.py) | Pervaded volume, self-concentration and the overlap concentration c* | polyphys only |
+| [`w02_09_pervaded_volume_self_concentration.py`](w02_09_pervaded_volume_self_concentration.py) | Pervaded volume, self-concentration and the overlap concentration `c*` | polyphys only |
 | [`w02_10_entropic_spring.py`](w02_10_entropic_spring.py) | Counting walks: the entropic spring from the binomial distribution | polyphys only |
 | [`w02_11_random_walk_simulation.py`](w02_11_random_walk_simulation.py) | Random-walk and worm-like-chain simulations, <R^2>/<R_g^2> = 6 and nu = 1/2 | numpy, matplotlib |
 | [`w02_12_characteristic_ratio_from_rg.py`](w02_12_characteristic_ratio_from_rg.py) | Inverse problem: C_inf, b and M_K of polystyrene from theta-solvent R_g data | polyphys only |

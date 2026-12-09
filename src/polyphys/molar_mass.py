@@ -203,19 +203,27 @@ def poisson_dispersity(mean_degree: float) -> float:
 def schulz_zimm(Mn: float, k: float, n_points: int = 800, m_max_factor: float = 12.0) -> Distribution:
     """Schulz-Zimm (gamma) distribution with number average ``Mn`` and D = 1 + 1/k.
 
-    w(M) = (k/Mn)^(k+1) M^k e^(-k M / Mn) / Gamma(k+1). Sampled on a geometric grid.
+    w(M) = (k/Mn)^(k+1) M^k e^(-k M / Mn) / Gamma(k+1). Sampled on a geometric grid centered
+    around Mn for narrow distributions (large k) and widened into both tails for small k.
     """
     if Mn <= 0 or k <= 0:
         raise ValueError("Mn and k must be positive.")
-    m_lo, m_hi = Mn * 1e-5, Mn * m_max_factor / math.sqrt(k)  # wide low tail: n(M) is flat near 0 for k = 1
+    half_span = max(m_max_factor / math.sqrt(k), 35.0 / k)
+    m_hi = Mn * (1.0 + half_span)
+    if k > 4.0:
+        m_lo = Mn * max(1e-5, 1.0 - m_max_factor / math.sqrt(k))
+    else:
+        m_lo = Mn * max(1e-180, 10.0 ** (-min(60.0, max(5.0, 10.0 / k))))
     ratio = (m_hi / m_lo) ** (1.0 / (n_points - 1))
+    u_peak = (k + 1.0) / k
     masses, weights = [], []
-    log_norm = (k + 1) * math.log(k / Mn) - math.lgamma(k + 1)
     for i in range(n_points):
         m = m_lo * ratio**i
-        w = math.exp(log_norm + k * math.log(m) - k * m / Mn) * m * math.log(ratio)  # w(M) dM, dM = M dlnM
+        u = m / Mn
+        # w(M) dM = w(M) M d(ln M) proportional to u^(k + 1) exp(-k u), shifted by u_peak to prevent overflow
+        log_w = (k + 1.0) * math.log(u / u_peak) - k * (u - u_peak)
         masses.append(m)
-        weights.append(w)
+        weights.append(math.exp(log_w) if log_w > -745.0 else 0.0)
     return Distribution(masses, weight_fractions=weights)
 
 

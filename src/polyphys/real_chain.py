@@ -151,12 +151,10 @@ class ChainSize:
 
     @property
     def radius_of_gyration(self) -> float:
-        """Approximate R_g: R / sqrt(6) for ideal chains, ~ R / 2.5 for swollen coils, sqrt(3/5) R for globules."""
-        if self.regime == "ideal (theta)" or self.regime == "ideal (short chain)":
-            return self.size / math.sqrt(6.0)
+        """Approximate R_g: R / sqrt(6) for ideal chains and thermal-blob-matched globules, ~ R / 2.5 for swollen coils."""
         if self.regime == "swollen coil":
             return self.size / 2.5
-        return math.sqrt(0.6) * self.size
+        return self.size / math.sqrt(6.0)
 
 
 def chain_size(N: float, b: float, chi: float) -> ChainSize:

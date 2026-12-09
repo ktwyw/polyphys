@@ -151,19 +151,19 @@ def sample_statistics(conformations: Sequence, weights: Sequence[float] | None =
     rg2 = np.array([radius_of_gyration_squared(c) for c in conformations])
     n = len(r2)
     if weights is None:
-        return EnsembleStatistics(
-            n,
-            float(r2.mean()),
-            float(r2.std(ddof=1) / math.sqrt(n)),
-            float(rg2.mean()),
-            float(rg2.std(ddof=1) / math.sqrt(n)),
-        )
+        sem_r2 = float(r2.std(ddof=1) / math.sqrt(n)) if n > 1 else math.nan
+        sem_rg2 = float(rg2.std(ddof=1) / math.sqrt(n)) if n > 1 else math.nan
+        return EnsembleStatistics(n, float(r2.mean()), sem_r2, float(rg2.mean()), sem_rg2)
     w = np.asarray(weights, dtype=float)
+    if w.shape != (n,) or np.any(w < 0.0) or float(w.sum()) <= 0.0:
+        raise ValueError("weights must be non-negative, non-zero in total and match conformations.")
     w = w / w.sum()
     m_r2, m_rg2 = float((w * r2).sum()), float((w * rg2).sum())
     n_eff = 1.0 / float((w**2).sum())
-    s_r2 = math.sqrt(float((w * (r2 - m_r2) ** 2).sum()) / n_eff)
-    s_rg2 = math.sqrt(float((w * (rg2 - m_rg2) ** 2).sum()) / n_eff)
+    if n_eff <= 1.0 + 1e-12:
+        return EnsembleStatistics(n, m_r2, math.nan, m_rg2, math.nan)
+    s_r2 = math.sqrt(float((w * (r2 - m_r2) ** 2).sum()) / (n_eff - 1.0))
+    s_rg2 = math.sqrt(float((w * (rg2 - m_rg2) ** 2).sum()) / (n_eff - 1.0))
     return EnsembleStatistics(n, m_r2, s_r2, m_rg2, s_rg2)
 
 

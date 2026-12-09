@@ -46,6 +46,14 @@ def phantom_modulus(strand_density: float, temperature: float, functionality: in
     return (1.0 - 2.0 / functionality) * strand_density * K_B * temperature
 
 
+def _phantom_factor(phantom_f: int | None) -> float:
+    if phantom_f is None:
+        return 1.0
+    if phantom_f < 3:
+        raise ValueError("Crosslink functionality must be >= 3.")
+    return 1.0 - 2.0 / phantom_f
+
+
 def modulus_from_mx(density: float, Mx: float, temperature: float, phantom_f: int | None = None) -> float:
     """G = rho R T / M_x [Pa] (density in g/cm^3, M_x in g/mol); phantom correction if f is given.
 
@@ -53,12 +61,12 @@ def modulus_from_mx(density: float, Mx: float, temperature: float, phantom_f: in
     0.484
     """
     g = density * 1e3 * R_GAS * temperature / (Mx * 1e-3)
-    return g * (1.0 - 2.0 / phantom_f) if phantom_f else g
+    return g * _phantom_factor(phantom_f)
 
 
 def mx_from_modulus(density: float, modulus: float, temperature: float, phantom_f: int | None = None) -> float:
     """Molar mass between crosslinks from the shear modulus [g/mol]."""
-    factor = (1.0 - 2.0 / phantom_f) if phantom_f else 1.0
+    factor = _phantom_factor(phantom_f)
     return density * 1e3 * R_GAS * temperature * factor / modulus * 1e3
 
 
@@ -69,7 +77,7 @@ def strand_density_from_mx(density: float, Mx: float) -> float:
 
 def strand_density_from_modulus(modulus: float, temperature: float, phantom_f: int | None = None) -> float:
     """nu from G [1/m^3] (affine unless f is given)."""
-    factor = (1.0 - 2.0 / phantom_f) if phantom_f else 1.0
+    factor = _phantom_factor(phantom_f)
     return modulus / (factor * K_B * temperature)
 
 
@@ -144,11 +152,13 @@ def finite_extensibility_stress(stretch: float, modulus: float, N: float) -> flo
     Strands of N Kuhn segments; sigma = (G / 3) sqrt(N) [L^-1(lambda/sqrt N) - L^-1(1/(sqrt N lambda^(1/2))) / lambda^(3/2)].
     Reduces to the neo-Hookean law for N -> infinity.
     """
+    if stretch <= 0.0:
+        raise ValueError("stretch ratio must be positive.")
     sqrt_n = math.sqrt(N)
     x1 = stretch / sqrt_n
     x2 = 1.0 / (sqrt_n * math.sqrt(stretch))
-    if x1 >= 1.0:
-        raise ValueError("stretch exceeds the chain's finite extensibility sqrt(N).")
+    if x1 >= 1.0 or x2 >= 1.0:
+        raise ValueError("stretch exceeds the chain's finite extensibility.")
     return modulus / 3.0 * sqrt_n * (inverse_langevin(x1) - inverse_langevin(x2) / stretch**1.5)
 
 
@@ -190,12 +200,11 @@ def flory_rehner_residual(phi: float, chi: float, strand_density_mol: float, sol
 
     ``strand_density_mol`` in mol/m^3, ``solvent_molar_volume`` in m^3/mol.
     """
-    return (
-        math.log(1.0 - phi)
-        + phi
-        + chi * phi**2
-        + solvent_molar_volume * strand_density_mol * (phi ** (1.0 / 3.0) - phi / 2.0)
-    )
+    if phi < 1e-4:
+        mixing = -(phi**2) * (0.5 - chi + phi / 3.0 + 0.25 * phi**2)
+    else:
+        mixing = math.log1p(-phi) + phi + chi * phi**2
+    return mixing + solvent_molar_volume * strand_density_mol * (phi ** (1.0 / 3.0) - phi / 2.0)
 
 
 def equilibrium_swelling(
@@ -211,7 +220,17 @@ def equilibrium_swelling(
     """
     if chi >= 0.5 and strand_density_mol <= 0:
         raise ValueError("No swelling equilibrium without a network in a poor solvent.")
-    phi = bisect(lambda p: flory_rehner_residual(p, chi, strand_density_mol, solvent_molar_volume), 1e-9, 1.0 - 1e-9)
+
+    def res(p: float) -> float:
+        return flory_rehner_residual(p, chi, strand_density_mol, solvent_molar_volume)
+
+    lo = 1e-9
+    while res(lo) <= 0.0 and lo > 1e-300:
+        lo *= 1e-3
+    gap = 1e-9
+    while res(1.0 - gap) >= 0.0 and gap > 1e-16:
+        gap *= 1e-2
+    phi = bisect(res, lo, 1.0 - gap)
     mx = None if density is None else density * 1e3 / (strand_density_mol * 1e-3)
     return SwellingResult(phi, 1.0 / phi, strand_density_mol * N_A, mx)
 

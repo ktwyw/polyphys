@@ -154,8 +154,24 @@ def kuhn_length_from_characteristic_ratio(
     return characteristic_ratio * bond_length / math.cos(math.radians(bond_angle_deg) / 2.0)
 
 
-def _p(name, abbr, unit, m_mon, n_b, c_inf, b, m_k, rho, t_rho, tg=None, tm=None, me=None, notes=""):
-    return Polymer(name, abbr, unit, m_mon, n_b, C_C_BOND, c_inf, b, m_k, rho, t_rho, tg, tm, me, notes)
+def _p(
+    name,
+    abbr,
+    unit,
+    m_mon,
+    n_b,
+    c_inf,
+    b,
+    m_k,
+    rho,
+    t_rho,
+    tg=None,
+    tm=None,
+    me=None,
+    notes="",
+    bond_length=C_C_BOND,
+):
+    return Polymer(name, abbr, unit, m_mon, n_b, bond_length, c_inf, b, m_k, rho, t_rho, tg, tm, me, notes)
 
 
 POLYMERS: dict[str, Polymer] = {
@@ -245,7 +261,7 @@ POLYMERS: dict[str, Polymer] = {
         "-(Si(CH3)2-O)-",
         74.15,
         2,
-        6.8,
+        6.3,
         1.3,
         381.0,
         0.895,
@@ -253,7 +269,8 @@ POLYMERS: dict[str, Polymer] = {
         148.0,
         233.0,
         12000.0,
-        "Si-O bond length 0.164 nm; C_inf quoted per bond",
+        "Si-O bond length 0.164 nm; C_inf = 6.3 per bond (Fetters et al. 1994)",
+        bond_length=0.164,
     ),
     "PEO": _p(
         "poly(ethylene oxide)",
@@ -269,7 +286,8 @@ POLYMERS: dict[str, Polymer] = {
         213.0,
         339.0,
         2000.0,
-        "also called PEG at low molar mass",
+        "also called PEG at low molar mass; mean backbone bond length 0.147 nm (1 C-C + 2 C-O)",
+        bond_length=0.147,
     ),
     "PI": _p(
         "1,4-polyisoprene",
@@ -285,7 +303,8 @@ POLYMERS: dict[str, Polymer] = {
         200.0,
         301.0,
         6400.0,
-        "cis-1,4 (natural rubber); Tm of strain-free crystals is low and slow to reach",
+        "cis-1,4 (natural rubber); mean backbone bond length 0.147 nm; Tm of strain-free crystals is low",
+        bond_length=0.147,
     ),
     "PB": _p(
         "1,4-polybutadiene",
@@ -301,7 +320,8 @@ POLYMERS: dict[str, Polymer] = {
         178.0,
         None,
         1900.0,
-        "mixed cis/trans 1,4; high-cis grades crystallise near 0 degC",
+        "mixed cis/trans 1,4; mean backbone bond length 0.147 nm; high-cis grades crystallise near 0 degC",
+        bond_length=0.147,
     ),
 }
 """Database keyed by abbreviation. ``POLYMERS["PS"]`` is atactic polystyrene."""

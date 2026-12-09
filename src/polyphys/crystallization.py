@@ -89,6 +89,12 @@ class Avrami:
 
     def rate(self, t: float) -> float:
         """dX/dt = n k t^(n-1) exp(-k t^n)."""
+        if t < 0.0:
+            raise ValueError("time t must be non-negative.")
+        if t == 0.0:
+            if self.n == 1.0:
+                return self.k
+            return math.inf if self.n < 1.0 else 0.0
         return self.n * self.k * t ** (self.n - 1.0) * math.exp(-self.k * t**self.n)
 
     @property
@@ -97,7 +103,7 @@ class Avrami:
 
 
 def fit_avrami(times: Sequence[float], fractions: Sequence[float]) -> Avrami:
-    """Fit ln[-ln(1 - X)] = ln k + n ln t to the data (0 < X < 1).
+    """Fit ln[-ln(1 - X)] = ln k + n ln t to the data (t > 0 and 0 < X < 1).
 
     >>> model = Avrami(2e-4, 2.5)
     >>> ts = [5, 10, 20, 40, 60]
@@ -105,8 +111,11 @@ def fit_avrami(times: Sequence[float], fractions: Sequence[float]) -> Avrami:
     >>> round(fit.n, 3), round(fit.k, 6)
     (2.5, 0.0002)
     """
-    x = [math.log(t) for t, f in zip(times, fractions) if 0.0 < f < 1.0]
-    y = [math.log(-math.log(1.0 - f)) for f in fractions if 0.0 < f < 1.0]
+    pairs = [(math.log(t), math.log(-math.log1p(-f))) for t, f in zip(times, fractions) if t > 0.0 and 0.0 < f < 1.0]
+    if len(pairs) < 2:
+        raise ValueError("Need at least two points with t > 0 and 0 < X < 1.")
+    x = [p[0] for p in pairs]
+    y = [p[1] for p in pairs]
     n, ln_k, _ = linear_fit(x, y)
     return Avrami(math.exp(ln_k), n)
 
@@ -166,6 +175,8 @@ def hoffman_weeks(Tc: float, Tm0: float, gamma: float = 2.0) -> float:
 def fit_hoffman_weeks(tcs: Sequence[float], tms: Sequence[float]) -> tuple[float, float]:
     """Extrapolate T_m(T_c) to the line T_m = T_c; returns (T_m^0, gamma)."""
     slope, intercept, _ = linear_fit(list(tcs), list(tms))
+    if not 0.0 < slope < 1.0:
+        raise ValueError("Hoffman-Weeks fit requires 0 < slope < 1 (thickening factor gamma > 1).")
     tm0 = intercept / (1.0 - slope)
     return tm0, 1.0 / slope
 

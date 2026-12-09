@@ -46,10 +46,19 @@ def inverse_langevin(x: float) -> float:
         return 0.0
     sign = 1.0 if x > 0 else -1.0
     ax = abs(x)
-    hi = 10.0
-    while langevin(hi) < ax:
-        hi *= 2.0
-    return sign * bisect(lambda y: langevin(y) - ax, 1e-12, hi)
+    if ax > 0.9:
+        y_est = 1.0 / (1.0 - ax)
+        lo = max(1.0, 0.5 * y_est)
+        hi = 1.5 * y_est
+        while langevin(lo) > ax:
+            lo *= 0.5
+        while langevin(hi) < ax:
+            hi *= 2.0
+    else:
+        lo, hi = 1e-12, 10.0
+        while langevin(hi) < ax:
+            hi *= 2.0
+    return sign * bisect(lambda y: langevin(y) - ax, lo, hi)
 
 
 def inverse_langevin_cohen(x: float) -> float:
@@ -86,17 +95,24 @@ def fjc_force(extension: float, N: float, b: float, temperature: float) -> float
 
 
 def fjc_free_energy(extension: float, N: float, b: float, temperature: float) -> float:
-    """Free energy of stretching an FJC to x, integral of f dx [J] (numerical)."""
+    """Exact Helmholtz free energy of stretching an FJC to x, integral of f dx [J].
+
+    Uses the analytical Legendre-transform identity
+        Delta F = N k_B T [u * beta - ln(sinh(beta) / beta)],  beta = L^-1(u),  u = x / (N b).
+    """
     frac = extension / (N * b)
-    if frac <= 0.0:
+    if not 0.0 <= frac < 1.0:
+        raise ValueError("extension must be between 0 and the contour length N b.")
+    if frac == 0.0:
         return 0.0
-    n = 400
-    h = extension / n
-    s = 0.0
-    for i in range(n):  # trapezoid on the force curve (f(0) = 0)
-        x1, x2 = i * h, (i + 1) * h
-        s += 0.5 * (fjc_force(x1, N, b, temperature) + fjc_force(x2, N, b, temperature)) * h * 1e-9
-    return s
+    beta = inverse_langevin(frac)
+    if beta < 1e-4:
+        log_sinh_over_beta = beta**2 / 6.0 - beta**4 / 180.0
+    elif beta > 50.0:
+        log_sinh_over_beta = beta - math.log(2.0 * beta)
+    else:
+        log_sinh_over_beta = math.log(math.sinh(beta) / beta)
+    return N * K_B * temperature * (frac * beta - log_sinh_over_beta)
 
 
 # ---------------------------------------------------------------------------- worm-like chain
@@ -116,8 +132,13 @@ def wlc_extension(force: float, contour_length: float, persistence_length: float
     """Extension of a worm-like chain under force f [nm] (inverts :func:`wlc_force`)."""
     if force <= 0.0:
         return 0.0
-    big_l = contour_length
-    return bisect(lambda x: wlc_force(x, big_l, persistence_length, temperature) - force, 0.0, big_l * (1 - 1e-12))
+    f_hat = force * persistence_length * 1e-9 / (K_B * temperature)
+    # Solve in s = 1 - x / L in (0, 1] so high forces never hit a 1 - 1e-12 precision floor
+    s_lo = min(0.5, 0.25 / math.sqrt(f_hat + 1.0))
+    while 0.25 / s_lo**2 + 0.75 - s_lo < f_hat:
+        s_lo *= 0.5
+    s = bisect(lambda u: 0.25 / u**2 + 0.75 - u - f_hat, s_lo, 1.0)
+    return contour_length * (1.0 - s)
 
 
 def wlc_low_force_extension(

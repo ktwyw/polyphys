@@ -15,7 +15,7 @@ Reptation (entangled melts; entanglement strand N_e, tube diameter a = b sqrt(N_
     tau_e    = tau_0 N_e^2                            entanglement time
     tau_rep  = 3 tau_R N / N_e = 3 tau_0 N^3 / N_e        (Doi-Edwards, pure reptation)
     D_rep    = k T N_e / (3 zeta N^2) ~ N^-2
-    G_N^0    = rho R T / M_e                          plateau modulus (Ferry convention)
+    G_N^0    = (4/5) rho R T / M_e                    plateau modulus (Fetters / Doi-Edwards convention)
     eta_0    = (pi^2/12) G_N^0 tau_rep ~ N^3          (experiment: N^3.4)
 
 Units: lengths in nm, temperature in K, time in s, viscosity in Pa s, friction in kg/s (N s/m).
@@ -138,12 +138,22 @@ class Rouse:
         return rouse_mode_time(p, self.tau_R)
 
     def mean_square_displacement(self, t: float) -> float:
-        """Monomer MSD [nm^2]: ~ t^(1/2) for tau_0 < t < tau_R, then 6 D t (centre of mass)."""
+        """Continuous three-regime scaling MSD [nm^2]: b^2 (t/tau_0) -> b^2 (t/tau_0)^(1/2) -> N b^2 + 6 D (t - tau_R)."""
         if t < self.tau_0:
-            return 6.0 * K_B * self.temperature / self.zeta * t * 1e18
+            return self.b**2 * (t / self.tau_0)
         if t < self.tau_R:
             return self.b**2 * math.sqrt(t / self.tau_0)
         return self.b**2 * math.sqrt(self.tau_R / self.tau_0) + 6.0 * self.D * (t - self.tau_R) * 1e18
+
+    def monomer_msd_exact(self, t: float) -> float:
+        """Exact chain-averaged Rouse monomer MSD [nm^2]: 6 D_R t + (2 N b^2 / pi^2) sum_{p=1}^{N-1} (1 - exp(-t p^2 / tau_R)) / p^2."""
+        if t <= 0.0:
+            return 0.0
+        n_modes = max(1, int(round(self.N)) - 1)
+        s = 0.0
+        for p in range(1, n_modes + 1):
+            s += -math.expm1(-t * p * p / self.tau_R) / (p * p)
+        return 6.0 * self.D * t * 1e18 + (2.0 * self.N * self.b**2 / math.pi**2) * s
 
     def relaxation_modulus(self, t: float, chain_density: float) -> float:
         return rouse_modulus(t, self.tau_R, chain_density, self.temperature, int(self.N))
@@ -330,6 +340,8 @@ class EntangledMelt:
 
     @property
     def plateau_modulus(self) -> float:
+        if self.polymer.entanglement_mass is None:
+            raise ValueError(f"No entanglement data for {self.polymer.abbreviation}.")
         return plateau_modulus(self.polymer.density, self.polymer.entanglement_mass, self.temperature)
 
     @property

@@ -67,7 +67,7 @@ with viz.style("paper"):
         color="0.3",
         va="bottom",
     )
-    slope_triangle(ax1, 3e2, 1.5e2, 0.588, width=1.0, label="0.588", below=False)
+    slope_triangle(ax1, 3e2, 1.5e2, 0.6, width=1.0, label="3/5", below=False)
     slope_triangle(ax1, 1e4, 30, 0.5, width=1.0, label="1/2")
     slope_triangle(ax1, 1e4, 7.0, 1 / 3, width=1.0, label="1/3")
     ax1.set(xlabel="number of Kuhn monomers $N$", ylabel="chain size $R / b$", xlim=(1, 1e6), ylim=(1, 5e3))
@@ -86,7 +86,7 @@ with viz.style("paper"):
     ax2.plot([m_t, m_t], [1, 30], ls=":", color="0.5", lw=0.7)
     ax2.text(m_t * 1.15, 1.3, rf"$M_T = g_T M_K \approx$ {m_t / 1e3:.0f} kg/mol", fontsize="x-small", color="0.3")
     slope_triangle(ax2, 1e6, 8.0, 0.5, width=0.7, label="1/2")
-    slope_triangle(ax2, 1.5e5, 30, 0.588, width=0.7, label="0.588", below=False)
+    slope_triangle(ax2, 1.5e5, 30, 0.6, width=0.7, label="3/5", below=False)
     ax2.set(
         xlabel="molar mass $M$ [g/mol]", ylabel="radius of gyration $R_g$ [nm]", xlim=(Ms[0], Ms[-1]), ylim=(1, 300)
     )

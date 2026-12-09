@@ -18,12 +18,14 @@ from polyphys import viz
 from polyphys.blends import decomposition_mechanism
 from polyphys.solutions import binodal_symmetric, critical_point, free_energy_of_mixing, spinodal_compositions
 
-CHI_MAX = 0.1  # top of the phase-diagram axis
+CHI_MAX = 0.15  # top of the phase-diagram axis (exceeds chi_c = 0.1 at the minimum N = 20)
 
 
 def phase_boundary(N: float, n: int = 60):
     """(phi_binodal, phi_spinodal, chi) arrays tracing both curves of a symmetric blend up to CHI_MAX."""
     _, chi_c = critical_point(N, N)
+    if chi_c >= CHI_MAX:
+        return np.array([0.5]), np.array([0.5]), np.array([chi_c])
     chis = chi_c + (CHI_MAX - chi_c) * np.linspace(0, 1, n)[1:] ** 2
     b = np.array([binodal_symmetric(N, c) for c in chis])
     s = np.array([spinodal_compositions(N, c, N) for c in chis])

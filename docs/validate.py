@@ -119,6 +119,14 @@ for k in (1.0, 4.0):
     sz = molar_mass.schulz_zimm(1e5, k)
     case("Molar mass", f"Schulz-Zimm M_w/M_n, k = {k:g}", 1 + 1 / k, sz.dispersity, "exact, D = 1 + 1/k", 2e-3)
     case("Molar mass", f"Schulz-Zimm M_z/M_w, k = {k:g}", (k + 2) / (k + 1), sz.Mz / sz.Mw, "exact, (k+2)/(k+1)", 2e-3)
+case(
+    "Molar mass",
+    "Schulz-Zimm M_n, narrow standard k = 400 [g/mol]",
+    1e5,
+    molar_mass.schulz_zimm(1e5, 400.0).Mn,
+    "exact, narrow standard D = 1.0025",
+    1e-4,
+)
 ln = molar_mass.log_normal(1e5, 2.0)
 case("Molar mass", "Log-normal M_z/M_w = D, D = 2", 2.0, ln.Mz / ln.Mw, "exact, sigma^2 = ln D", 2e-3)
 d = molar_mass.Distribution([1e4, 2e4, 4e4], weight_fractions=[0.25, 0.5, 0.25])
@@ -217,6 +225,14 @@ case(
     ideal_chain.wlc_radius_of_gyration_squared(0.05, lp) / (0.05**2 / 12),
     "rigid-rod limit",
     1e-3,
+)
+case(
+    "Chain statistics",
+    "Benoit-Doty <R_g^2>/(L^2/12), L = l_p/10^4",
+    1.0 - 1e-4 / 5.0,
+    ideal_chain.wlc_radius_of_gyration_squared(5e-3, lp) / (5e-3**2 / 12),
+    "Benoit & Doty (1953), 1 - L/(5 l_p)",
+    1e-8,
 )
 case(
     "Chain statistics",
@@ -366,6 +382,14 @@ for n, chi in [(1, 2.5), (100, 0.03)]:
         "exact, ln((1-phi)/phi) = chi N (1-2phi)",
         1e-6,
     )
+case(
+    "Solutions",
+    "Strong-segregation symmetric binodal phi', chi N = 50",
+    math.exp(-50.0),
+    solutions.binodal(1000, 0.05, 1000)[0],
+    "asymptotic exp(-chi N)",
+    1e-6,
+)
 phi = 1e-5
 v_site = 0.1793
 case(
@@ -429,6 +453,14 @@ case(
     scattering.rod_form_factor(0.1, 1.0),
     "Guinier, R_g^2 = L^2/12",
     1e-5,
+)
+case(
+    "Characterisation",
+    "Rod form factor asymptote (qL / pi) P(q), qL = 10^4",
+    1.0,
+    scattering.rod_form_factor(1.0, 1e4) * 1e4 / math.pi,
+    "Neugebauer (1943), P -> pi/(qL)",
+    1e-3,
 )
 mw0, rg0, a20 = 1.0e6, 40.0, 4.0e-4
 concs = [0.0005, 0.001, 0.0015, 0.002]
@@ -678,14 +710,19 @@ case("Crystallisation", "Hoffman-Weeks extrapolated T_m^0 [K]", 418.7, tm0, "Hof
 case("Blends/copolymers", "Leibler (chi N)_s, f = 1/2", 10.495, blends.leibler_spinodal(0.5), "Leibler (1980)", 1e-4)
 case(
     "Blends/copolymers",
-    "Leibler peak q* R_g, f = 1/2",
+    "Leibler peak `q* R_g`, f = 1/2",
     1.946,
     math.sqrt(blends.leibler_peak_position(0.5)),
     "Leibler (1980)",
     1e-3,
 )
 case(
-    "Blends/copolymers", "Symmetric blend chi_c N", 2.0, blends.critical_chi(1000, 1000) * 1000, "Flory-Huggins", 1e-12
+    "Blends/copolymers",
+    "Symmetric blend chi_c N",
+    2.0,
+    blends.critical_chi(1000, 1000) * 1000,
+    "Flory-Huggins",
+    1e-12,
 )
 case(
     "Blends/copolymers",
@@ -693,6 +730,14 @@ case(
     2 * 0.7 / math.sqrt(6 * 0.04),
     blends.interfacial_width(0.04, 0.7),
     "Helfand & Tagami (1972)",
+    1e-12,
+)
+case(
+    "Blends/copolymers",
+    "Broseta finite-chain width w(N)/w_inf, chi N = 4",
+    1.0 / math.sqrt(1.0 - 0.5 * math.log(2.0)),
+    blends.finite_chain_interfacial_width(0.04, 0.7, 100.0) / blends.interfacial_width(0.04, 0.7),
+    "Broseta et al. (1990), Eq. 3.16",
     1e-12,
 )
 

@@ -79,14 +79,25 @@ def spinodal_chi(phi: float, N_A: float, N_B: float = 1.0) -> float:
     return 0.5 * (1.0 / (N_A * phi) + 1.0 / (N_B * (1.0 - phi)))
 
 
-def spinodal_compositions(N_A: float, chi: float, N_B: float = 1.0) -> tuple[float, float] | None:
-    """The two spinodal compositions for a given chi (None below the critical point)."""
-    phi_c, chi_c = critical_point(N_A, N_B)
+def _spinodal_gaps(N_A: float, chi: float, N_B: float = 1.0) -> tuple[float, float] | None:
+    """Return (phi_s1, 1 - phi_s2) without catastrophic cancellation near 0, 1 or chi_c."""
+    _, chi_c = critical_point(N_A, N_B)
     if chi <= chi_c:
         return None
-    lo = bisect(lambda p: _d2f(p, N_A, chi, N_B), 1e-300, phi_c)
-    hi = bisect(lambda p: _d2f(p, N_A, chi, N_B), phi_c, 1.0 - 1e-16)
-    return lo, hi
+    chi_minus = 0.5 * (1.0 / math.sqrt(N_A) - 1.0 / math.sqrt(N_B)) ** 2
+    sqrt_disc = math.sqrt(max(0.0, 4.0 * (chi - chi_c) * (chi - chi_minus)))
+    q_a = 0.5 * (2.0 * chi + 1.0 / N_A - 1.0 / N_B + sqrt_disc)
+    q_b = 0.5 * (2.0 * chi + 1.0 / N_B - 1.0 / N_A + sqrt_disc)
+    return (1.0 / N_A) / q_a, (1.0 / N_B) / q_b
+
+
+def spinodal_compositions(N_A: float, chi: float, N_B: float = 1.0) -> tuple[float, float] | None:
+    """The two spinodal compositions for a given chi (None below the critical point)."""
+    gaps = _spinodal_gaps(N_A, chi, N_B)
+    if gaps is None:
+        return None
+    phi_s1, psi_s2 = gaps
+    return phi_s1, 1.0 - psi_s2
 
 
 def critical_point(N_A: float, N_B: float = 1.0) -> tuple[float, float]:
@@ -98,38 +109,63 @@ def critical_point(N_A: float, N_B: float = 1.0) -> tuple[float, float]:
 def binodal(N_A: float, chi: float, N_B: float = 1.0) -> tuple[float, float] | None:
     """Coexisting compositions (phi', phi'') by the common-tangent construction (None if miscible).
 
-    Works for polymer solutions (N_B = 1) and polymer blends (N_A, N_B > 1). The dilute branch
-    phi' can be astronomically small for long chains and strongly incompatible systems.
+    Works for polymer solutions (N_B = 1) and polymer blends (N_A, N_B > 1). Both the dilute branch
+    phi' and the upper gap 1 - phi'' are parametrised in log coordinates so strongly segregated
+    systems (e.g. chi * N >> 35) never suffer floating-point underflow near 0 or 1.
     """
-    sp = spinodal_compositions(N_A, chi, N_B)
-    if sp is None:
+    if N_A == N_B:
+        return binodal_symmetric(N_A, chi)
+    if N_B > N_A:
+        swapped = binodal(N_B, chi, N_A)
+        if swapped is None:
+            return None
+        return 1.0 - swapped[1], 1.0 - swapped[0]
+
+    gaps = _spinodal_gaps(N_A, chi, N_B)
+    if gaps is None:
         return None
-    phi_s1, phi_s2 = sp
+    phi_s1, psi_s2 = gaps
+    phi_s2 = 1.0 - psi_s2
     if phi_s2 - phi_s1 < 1e-4:
         # Within ~1e-8 of the critical point the common tangent is numerically ill-conditioned. Use the
         # Landau expansion: the binodal is sqrt(3) times wider than the spinodal about phi_c.
         mid, half = 0.5 * (phi_s1 + phi_s2), 0.5 * (phi_s2 - phi_s1)
         return mid - math.sqrt(3.0) * half, mid + math.sqrt(3.0) * half
 
-    # The dilute branch is parametrised by u = ln(phi'), so that phi' far below the smallest float
-    # (e.g. 1e-1000 for N = 1e4, chi = 1) is still handled; exp(u) then underflows harmlessly to 0.
+    # Parametrise the dilute branch by u = ln(phi') < 0 and the concentrated branch by v = ln(1 - phi'') < 0
+    # so neither branch hits the 1.0 - 1e-16 IEEE-754 precision wall at strong segregation.
     def df_log(u: float) -> float:
         phi = math.exp(u)
         return (u + 1.0) / N_A - (math.log1p(-phi) + 1.0) / N_B + chi * (1.0 - 2.0 * phi)
 
-    def intercept(phi: float) -> float:
-        # f - phi f', simplified analytically so that it stays finite as phi -> 0
+    def df_upper(v: float) -> float:
+        psi = math.exp(v)
+        return (math.log1p(-psi) + 1.0) / N_A - (v + 1.0) / N_B + chi * (2.0 * psi - 1.0)
+
+    def intercept_lower(u: float) -> float:
+        phi = math.exp(u)
         return math.log1p(-phi) / N_B + phi * (1.0 / N_B - 1.0 / N_A) + chi * phi * phi
 
-    def upper(slope: float) -> float:
-        return bisect(lambda p: _df(p, N_A, chi, N_B) - slope, phi_s2, 1.0 - 1e-16)
+    def intercept_upper(v: float) -> float:
+        phi = -math.expm1(v)
+        return v / N_B + phi * (1.0 / N_B - 1.0 / N_A) + chi * phi * phi
+
+    v_s2 = math.log(psi_s2)
+
+    def upper_v(slope: float) -> float:
+        v_floor = min(v_s2 - 1.0, -1.0)
+        while df_upper(v_floor) < slope:
+            v_floor *= 2.0
+            if v_floor < -1e12:
+                raise RuntimeError("Could not bracket the concentrated binodal branch.")
+        return bisect(lambda v: df_upper(v) - slope, v_floor, v_s2)
 
     def residual(u: float) -> float:
-        return intercept(upper(df_log(u))) - intercept(math.exp(u))
+        return intercept_upper(upper_v(df_log(u))) - intercept_lower(u)
 
-    target_lo = _df(phi_s2, N_A, chi, N_B)  # smallest slope reachable on the concentrated branch
+    target_lo = df_upper(v_s2)  # smallest slope reachable on the concentrated branch
     u_hi = math.log(phi_s1)
-    u_floor = -1.0
+    u_floor = min(u_hi - 1.0, -1.0)
     while df_log(u_floor) > target_lo:  # df_log ~ u / N_A at very negative u: widen until bracketed
         u_floor *= 2.0
         if u_floor < -1e12:
@@ -151,19 +187,36 @@ def binodal(N_A: float, chi: float, N_B: float = 1.0) -> tuple[float, float] | N
         else:
             raise RuntimeError("Could not bracket the binodal.")
     u = bisect(residual, u_min + eps_lo, u_hi - eps_hi)
-    return math.exp(u), upper(df_log(u))
+    v = upper_v(df_log(u))
+    return math.exp(u), -math.expm1(v)
 
 
 def binodal_symmetric(N: float, chi: float) -> tuple[float, float] | None:
     """Exact binodal of a symmetric blend (N_A = N_B = N): chi N = ln(phi/(1-phi)) / (2 phi - 1).
 
+    Solved in v = ln(1 - phi'') so arbitrarily strong segregation (chi * N >> 35) is handled cleanly.
+
     >>> round(binodal_symmetric(100, 0.025)[1], 4)
     0.8552
     """
-    if chi * N <= 2.0:
+    chi_n = chi * N
+    if chi_n <= 2.0:
         return None
-    phi = bisect(lambda p: math.log(p / (1 - p)) / (2 * p - 1) - chi * N, 0.5 + 1e-9, 1 - 1e-15)
-    return 1.0 - phi, phi
+    if chi_n - 2.0 < 1e-8:
+        delta = math.sqrt(0.75 * (chi_n - 2.0))
+        return 0.5 - delta, 0.5 + delta
+
+    def eq(v: float) -> float:
+        psi = math.exp(v)
+        return (math.log1p(-psi) - v) / (1.0 - 2.0 * psi) - chi_n
+
+    psi_s2 = 1.0 / (chi_n * (1.0 + math.sqrt(1.0 - 2.0 / chi_n)))
+    v_hi = math.log(psi_s2)
+    v_lo = min(-chi_n - 2.0, v_hi - 1.0)
+    while eq(v_lo) < 0.0:
+        v_lo *= 2.0
+    v = bisect(eq, v_lo, v_hi)
+    return math.exp(v), -math.expm1(v)
 
 
 @dataclass(frozen=True)

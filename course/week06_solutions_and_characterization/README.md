@@ -14,7 +14,7 @@ intrinsic viscosity. Hiemenz & Lodge, Chapters 7, 8 and 9. de Gennes, *Scaling C
 ## Learning objectives
 
 - Relate A_2 to chi and solvent quality, and extract M_n and A_2 from osmotic-pressure data.
-- Estimate c* for a given polymer and molar mass and decide whether a solution is dilute or semidilute.
+- Estimate `c*` for a given polymer and molar mass and decide whether a solution is dilute or semidilute.
 - Use the blob picture to derive the semidilute correlation length, chain size and Pi ~ c^(9/4) independent of M.
 - Analyse static light-scattering data with a Zimm plot (M_w, R_g, A_2) and know the q range where Guinier holds.
 - Convert DLS diffusion coefficients into R_h and use R_g/R_h as a shape and solvent-quality indicator.
@@ -27,7 +27,7 @@ intrinsic viscosity. Hiemenz & Lodge, Chapters 7, 8 and 9. de Gennes, *Scaling C
 |---|---|---|
 | [`w06_01_osmotic_virial_and_a2_from_chi.py`](w06_01_osmotic_virial_and_a2_from_chi.py) | Virial expansion of the osmotic pressure and A_2 from chi | polyphys only |
 | [`w06_02_membrane_osmometry.py`](w06_02_membrane_osmometry.py) | Membrane osmometry - M_n and A_2 from a dilution series | polyphys only |
-| [`w06_03_overlap_concentration_ps.py`](w06_03_overlap_concentration_ps.py) | The overlap concentration c* of polystyrene | polyphys only |
+| [`w06_03_overlap_concentration_ps.py`](w06_03_overlap_concentration_ps.py) | The overlap concentration `c*` of polystyrene | polyphys only |
 | [`w06_04_semidilute_correlation_length_and_pressure.py`](w06_04_semidilute_correlation_length_and_pressure.py) | Semidilute correlation length and des Cloizeaux's law Pi ~ c^(9/4) | polyphys only |
 | [`w06_05_concentration_blobs.py`](w06_05_concentration_blobs.py) | The concentration-blob picture of a semidilute solution | polyphys only |
 | [`w06_06_zimm_plot.py`](w06_06_zimm_plot.py) | Static light scattering and the Zimm plot (`fit_zimm`) | matplotlib |

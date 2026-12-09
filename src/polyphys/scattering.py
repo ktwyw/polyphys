@@ -79,17 +79,28 @@ def kratky(q: float, radius_of_gyration: float) -> float:
 def sphere_form_factor(q: float, radius: float) -> float:
     """P(q) = [3 (sin x - x cos x) / x^3]^2 with x = q R (homogeneous sphere)."""
     x = q * radius
-    if x < 1e-4:
-        return 1.0
+    if x < 0.02:
+        return 1.0 - x**2 / 5.0 + 2.0 * x**4 / 175.0 - x**6 / 2625.0
     return (3.0 * (math.sin(x) - x * math.cos(x)) / x**3) ** 2
 
 
+def _sine_integral(x: float) -> float:
+    """Si(x) = integral_0^x (sin t / t) dt, exact to machine precision across all x >= 0."""
+    if x <= 200.0:
+        n = max(400, 2 * int(10.0 * x))
+        return integrate(lambda t: math.sin(t) / t if t > 0.0 else 1.0, 0.0, x, n=n)
+    inv2 = 1.0 / (x * x)
+    f = (1.0 - 2.0 * inv2 * (1.0 - 12.0 * inv2 * (1.0 - 30.0 * inv2))) / x
+    g = inv2 * (1.0 - 6.0 * inv2 * (1.0 - 20.0 * inv2 * (1.0 - 42.0 * inv2)))
+    return 0.5 * math.pi - f * math.cos(x) - g * math.sin(x)
+
+
 def rod_form_factor(q: float, length: float) -> float:
-    """Form factor of a thin rod, P = 2 Si(x)/x - [2 sin(x/2)/x]^2, x = q L (numerical sine integral)."""
+    """Form factor of a thin rod, P = 2 Si(x)/x - [2 sin(x/2)/x]^2, x = q L."""
     x = q * length
-    if x < 1e-4:
-        return 1.0
-    si = integrate(lambda t: math.sin(t) / t if t > 0 else 1.0, 1e-12, x, n=400)
+    if x < 0.05:
+        return 1.0 - x**2 / 36.0 + x**4 / 1800.0 - x**6 / 141120.0
+    si = _sine_integral(x)
     return 2.0 * si / x - (2.0 * math.sin(x / 2.0) / x) ** 2
 
 

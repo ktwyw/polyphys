@@ -61,5 +61,5 @@ print(
 print("\nWhat this means:")
 print("  - The stress depends on the whole strain history, not on the current strain alone.")
 print("  - Superposition is exact for small strains; the convolution of the library agrees with the")
-print("    closed form to the accuracy of its trapezoid rule (larger just after the kink in gamma_dot).")
+print("    closed form to the accuracy of its Simpson's rule (larger just after the kink in gamma_dot).")
 print("  - Large strains break superposition (shear thinning, damping function): see nonlinear rheology.")

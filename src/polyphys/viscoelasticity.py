@@ -60,7 +60,7 @@ class Maxwell:
         return self.G * x / (1.0 + x**2)
 
     def tan_delta(self, omega: float) -> float:
-        return 1.0 / (omega * self.tau)
+        return math.inf if omega == 0.0 else 1.0 / (omega * self.tau)
 
     def creep_compliance(self, t: float) -> float:
         return 1.0 / self.G + t / self.viscosity
@@ -119,14 +119,21 @@ class StandardLinearSolid:
         return Maxwell(self.G_1, self.tau).loss_modulus(omega)
 
     def tan_delta(self, omega: float) -> float:
-        return self.loss_modulus(omega) / self.storage_modulus(omega)
+        sm = self.storage_modulus(omega)
+        if sm == 0.0:
+            return math.inf
+        return self.loss_modulus(omega) / sm
 
     @property
     def retardation_time(self) -> float:
-        """Creep retardation time tau (G_e + G_1) / G_e > tau."""
+        """Creep retardation time tau (G_e + G_1) / G_e > tau (infinite when G_e = 0)."""
+        if self.G_e == 0.0:
+            return math.inf
         return self.tau * (self.G_e + self.G_1) / self.G_e
 
     def creep_compliance(self, t: float) -> float:
+        if self.G_e == 0.0:
+            return Maxwell(self.G_1, self.tau).creep_compliance(t)
         g_inf = self.G_e
         g0 = self.G_e + self.G_1
         return 1.0 / g_inf - (1.0 / g_inf - 1.0 / g0) * math.exp(-t / self.retardation_time)
@@ -167,10 +174,15 @@ class GeneralizedMaxwell:
         return sum(Maxwell(g, tau).loss_modulus(omega) for g, tau in zip(self.moduli, self.times))
 
     def tan_delta(self, omega: float) -> float:
-        return self.loss_modulus(omega) / self.storage_modulus(omega)
+        sm = self.storage_modulus(omega)
+        if sm == 0.0:
+            return math.inf
+        return self.loss_modulus(omega) / sm
 
     def complex_viscosity(self, omega: float) -> float:
-        """|eta*| = sqrt(G'^2 + G''^2) / omega [Pa s]."""
+        """|eta*| = sqrt(G'^2 + G''^2) / omega [Pa s] (equals zero_shear_viscosity at omega = 0)."""
+        if omega == 0.0:
+            return self.zero_shear_viscosity
         return math.hypot(self.storage_modulus(omega), self.loss_modulus(omega)) / omega
 
     @property
@@ -180,7 +192,9 @@ class GeneralizedMaxwell:
 
     @property
     def steady_state_compliance(self) -> float:
-        """J_e^0 = sum G_i tau_i^2 / eta_0^2 [1/Pa]."""
+        """J_e^0 = sum G_i tau_i^2 / eta_0^2 for liquids (G_e = 0), or 1 / G_e for solids (G_e > 0) [1/Pa]."""
+        if self.G_e > 0:
+            return 1.0 / self.G_e
         eta0 = self.zero_shear_viscosity
         return sum(g * t**2 for g, t in zip(self.moduli, self.times)) / eta0**2
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "polyphys"
-version = "0.1.0"
+version = "0.2.0"
 description = "Elementary polymer physics in pure Python: chain statistics, solutions, networks, dynamics, viscoelasticity, glass transition and crystallisation."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -26,10 +26,10 @@ dependencies = []
 examples = ["numpy", "matplotlib"]
 dev = ["pytest>=7", "pytest-cov", "ruff"]
 notebooks = ["jupyter", "numpy", "matplotlib"]
-course = ["numpy", "matplotlib", "sympy"]
+course = ["numpy", "matplotlib"]
 showcase = ["numpy", "scipy", "matplotlib", "pillow"]
 apps = ["streamlit", "numpy", "matplotlib"]
-all = ["numpy", "scipy", "matplotlib", "pillow", "sympy", "streamlit", "jupyter"]
+all = ["numpy", "scipy", "matplotlib", "pillow", "streamlit", "jupyter"]
 
 [project.scripts]
 polyphys = "polyphys.cli:main"
@@ -38,6 +38,8 @@ polyphys = "polyphys.cli:main"
 Homepage = "https://github.com/ktwyw/polyphys"
 Issues = "https://github.com/ktwyw/polyphys/issues"
 Changelog = "https://github.com/ktwyw/polyphys/blob/main/CHANGELOG.md"
+"Author Profile" = "https://research.nu.edu.kz/en/persons/yanwei-wang/"
+ORCID = "https://orcid.org/0000-0002-8488-9833"
 
 [tool.setuptools.packages.find]
 where = ["src"]

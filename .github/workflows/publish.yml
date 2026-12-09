@@ -1,21 +1,29 @@
-# Publishes to PyPI when a GitHub release is created.
+# Publishes to PyPI when a GitHub release is created (once PYPI_PUBLISH_ENABLED == 'true')
+# or when triggered manually via workflow_dispatch.
 # One-time setup: on pypi.org add this repository as a "trusted publisher"
-# (Account settings -> Publishing), then create a release with a tag like v0.3.0.
+# (Account settings -> Publishing), set repository variable PYPI_PUBLISH_ENABLED=true,
+# then create a release with a tag like v0.2.0 (or trigger this workflow manually).
 name: publish
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-and-publish:
+    if: vars.PYPI_PUBLISH_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
+      contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Build

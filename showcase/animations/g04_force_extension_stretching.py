@@ -4,7 +4,7 @@ A 500 nm worm-like chain (persistence length l_p = 50 nm, like dsDNA; 100 segmen
 force ramped from 5 fN to 20 pN. Metropolis Monte Carlo (local tangent moves plus pivots, as in
 showcase/advanced/a05) equilibrates an ensemble of chains at every force; the left panel shows one chain (the
 force acts along x), the right panel the ensemble-average extension moving along the Marko-Siggia curve
-(polyphys.single_chain.wlc_force; Week 6). Prints simulated extensions against Marko-Siggia and the exact
+(polyphys.single_chain.wlc_force; Week 4). Prints simulated extensions against Marko-Siggia and the exact
 continuum WLC. Saves force_extension_stretching.gif.
 
 # requires: numpy, matplotlib, pillow

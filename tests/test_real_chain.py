@@ -108,8 +108,9 @@ def test_chain_size_regimes():
     poor = rc.chain_size(1000, 1.0, 0.8)
     assert poor.regime == "globule"
     assert poor.size == pytest.approx(rc.globule_size(1000, 1.0, rc.excluded_volume(0.8, 1.0)))
-    assert poor.radius_of_gyration == pytest.approx(math.sqrt(0.6) * poor.size)
+    assert poor.radius_of_gyration == pytest.approx(poor.size / math.sqrt(6))
     assert poor.size < theta.size < good.size
+    assert poor.radius_of_gyration < theta.radius_of_gyration < good.radius_of_gyration
 
 
 def test_polymer_chain_size_uses_database():

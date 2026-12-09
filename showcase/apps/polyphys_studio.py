@@ -216,7 +216,7 @@ elif page == "Force–extension":
         L = st.number_input("Contour length L [nm]", 0.0, 1e6, float(round(dna_contour_length(48502))), key="fe_L")
         lp = st.number_input("Persistence length l_p [nm]", 0.0, 1e4, DNA_PERSISTENCE_LENGTH, key="fe_lp")
         T = st.slider("Temperature [K]", 250, 400, 298, key="fe_T")
-        f_pn = st.slider("Applied force [pN]", 0.0, 50.0, 1.0, step=0.01, key="fe_f")
+        f_pn = st.slider("Applied force [pN]", 0.0, 80.0, 1.0, step=0.01, key="fe_f")
         st.caption("Defaults: lambda-phage DNA, 48.5 kbp.")
     if L <= 0 or lp <= 0:
         st.error("The contour length and persistence length must both be positive.")
@@ -243,7 +243,7 @@ elif page == "Force–extension":
                     ax.semilogy(xs, fs, ls, label=name)
                 if f_pn > 0:
                     ax.plot(x_wlc, f_pn, "*", ms=18, color="k", zorder=5)
-                ax.set(xlabel="x / L", ylabel="force [pN]", xlim=(0, 1), ylim=(1e-3, 100))
+                ax.set(xlabel="x / L", ylabel="force [pN]", xlim=(0, 1), ylim=(1e-3, 120))
                 ax.legend(loc="upper left")
                 show(fig)
             if f_pn > 60 and lp > 40:
@@ -290,7 +290,10 @@ elif page == "Viscoelastic models":
             else:
                 c1.metric("Relaxed modulus", f"{model.G_e:.3g} Pa")
                 c2.metric("Unrelaxed modulus", f"{model.G_e + model.G_1:.3g} Pa")
-                c3.metric("Retardation time", f"{model.retardation_time:.3g} s")
+                ret_txt = (
+                    "∞ (Maxwell limit)" if math.isinf(model.retardation_time) else f"{model.retardation_time:.3g} s"
+                )
+                c3.metric("Retardation time", ret_txt)
             with viz.style("slides"):
                 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.2), constrained_layout=True)
                 viz.dynamic_moduli_chart(ax1, model, list(ws))
@@ -329,7 +332,7 @@ elif page == "Time–temperature superposition":
             m4.metric("T - T_g", f"{t_c - tg:.0f} K")
             if t_c < tg:
                 st.warning("Below T_g the material falls out of equilibrium; WLF shifts are extrapolations.")
-            temps = np.linspace(max(t_inf + 5, tg - 20), tg + 150, 200)
+            temps = np.linspace(min(t_c, max(t_inf + 5, tg - 20)), max(t_c, tg + 150), 200)
             with viz.style("slides"):
                 fig, ax = plt.subplots(figsize=(8, 4.5), constrained_layout=True)
                 ax.plot(temps, [wlf_log_shift(t + 273.15, tg + 273.15, c1_g, c2_g) for t in temps])

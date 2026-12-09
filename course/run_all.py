@@ -15,9 +15,18 @@ OUTPUT = HERE / "output"
 
 def main() -> int:
     verbose = "--verbose" in sys.argv
+    include_solutions = "--solutions" in sys.argv
     OUTPUT.mkdir(exist_ok=True)
-    env = {**os.environ, "MPLBACKEND": "Agg"}
+    src_dir = str(HERE.parent / "src")
+    py_path = os.environ.get("PYTHONPATH", "")
+    env = {
+        **os.environ,
+        "MPLBACKEND": "Agg",
+        "PYTHONPATH": f"{src_dir}{os.pathsep}{py_path}" if py_path else src_dir,
+    }
     scripts = sorted(HERE.glob("week*/w*.py"))
+    if include_solutions:
+        scripts += sorted(HERE.glob("solutions/s*.py"))
     failures = []
     for script in scripts:
         result = subprocess.run([sys.executable, str(script)], cwd=OUTPUT, env=env, capture_output=True, text=True)

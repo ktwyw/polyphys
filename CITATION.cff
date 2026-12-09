@@ -5,11 +5,12 @@ type: software
 authors:
   - family-names: "Wang"
     given-names: "Yanwei"
+    affiliation: "School of Engineering, Nazarbayev University, Astana, Kazakhstan"
     orcid: "https://orcid.org/0000-0002-8488-9833"
     email: "wangyanwei@gmail.com"
-    website: "https://github.com/ktwyw"
-version: 0.1.0
-date-released: 2026-10-19
+    website: "https://research.nu.edu.kz/en/persons/yanwei-wang/"
+version: 0.2.0
+date-released: 2026-12-10
 license: MIT
 repository-code: "https://github.com/ktwyw/polyphys"
 keywords:

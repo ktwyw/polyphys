@@ -157,8 +157,13 @@ def interfacial_tension(chi: float, b: float, monomer_volume: float, temperature
 
 
 def finite_chain_interfacial_width(chi: float, b: float, N: float) -> float:
-    """Broadened width w = (2 b / sqrt(6 chi)) [1 + (2 ln 2 / (chi N))]^(1/2) (Broseta et al.)."""
-    return interfacial_width(chi, b) * math.sqrt(1.0 + 2.0 * math.log(2.0) / (chi * N))
+    """Broadened width w = (2 b / sqrt(6 chi)) [1 - 2 ln 2 / (chi N)]^(-1/2) (Broseta et al. 1990)."""
+    two_ln2 = 2.0 * math.log(2.0)
+    if chi * N <= two_ln2:
+        raise ValueError(
+            "Broseta finite-chain formula requires chi * N > 2 ln 2 (immiscible regime above chi_c N = 2)."
+        )
+    return interfacial_width(chi, b) / math.sqrt(1.0 - two_ln2 / (chi * N))
 
 
 # ---------------------------------------------------------------------------- block copolymers
@@ -184,11 +189,15 @@ def leibler_F(x: float, f: float) -> float:
     return g_full / denom if denom > 0.0 else math.inf
 
 
+def _leibler_x_upper(f: float) -> float:
+    return max(40.0, 10.0 / min(f, 1.0 - f))
+
+
 def leibler_spinodal(f: float = 0.5) -> float:
     """Mean-field (chi N)_s at which S(q*) diverges: min_x F(x, f) / 2. Equals 10.495 at f = 1/2."""
     if not 0.0 < f < 1.0:
         raise ValueError("f must be strictly between 0 and 1.")
-    x_star = minimize_scalar(lambda x: leibler_F(x, f), 0.5, 40.0)
+    x_star = minimize_scalar(lambda x: leibler_F(x, f), 0.1, _leibler_x_upper(f))
     return 0.5 * leibler_F(x_star, f)
 
 
@@ -198,7 +207,9 @@ def leibler_peak_position(f: float = 0.5) -> float:
     >>> round(math.sqrt(leibler_peak_position(0.5)), 3)
     1.946
     """
-    return minimize_scalar(lambda x: leibler_F(x, f), 0.5, 40.0)
+    if not 0.0 < f < 1.0:
+        raise ValueError("f must be strictly between 0 and 1.")
+    return minimize_scalar(lambda x: leibler_F(x, f), 0.1, _leibler_x_upper(f))
 
 
 def diblock_structure_factor(q: float, f: float, N: float, chi: float, b: float) -> float:

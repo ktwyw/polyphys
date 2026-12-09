@@ -21,4 +21,4 @@ body:
     id: version
     attributes:
       label: polyphys and Python versions
-      placeholder: "polyphys 0.3.0, Python 3.12"
+      placeholder: "polyphys 0.2.0, Python 3.12"

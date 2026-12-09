@@ -70,7 +70,7 @@ for M, col in [(1e5, "C0"), (2e5, "C1"), (5e5, "C2")]:
 ax.axhline(G_N, c="grey", ls="--", lw=0.8)
 ax.axvline(melt.tau_e, c="grey", ls=":", lw=0.8)
 ax.text(melt.tau_e * 1.3, 3e3, r"$\tau_e$")
-ax.text(2e-5, G_N * 1.2, r"$G_N^0 = \rho RT/M_e$")
+ax.text(2e-5, G_N * 1.2, r"$G_N^0 = \frac{4}{5}\rho RT/M_e$")
 ax.set(xlabel="t [s]", ylabel="G(t) [Pa]", ylim=(1e3, 1e7), title="Rouse + Doi-Edwards G(t), PS at 140 degC")
 ax.grid(alpha=0.3, which="both")
 ax.legend(loc="lower left", fontsize="small")

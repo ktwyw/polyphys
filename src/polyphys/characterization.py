@@ -168,9 +168,9 @@ def debye(x: float) -> float:
     >>> round(debye(1.0), 4)
     0.7358
     """
-    if x < 1e-6:
-        return 1.0 - x / 3.0
-    return 2.0 * (math.exp(-x) - 1.0 + x) / x**2
+    from .scattering import debye as _scattering_debye
+
+    return _scattering_debye(x)
 
 
 def fit_zimm(

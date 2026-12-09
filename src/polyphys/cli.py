@@ -6,6 +6,7 @@ Run ``polyphys --help`` (or ``python -m polyphys --help``) for usage.
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from collections.abc import Sequence
 
@@ -102,11 +103,11 @@ def _cmd_fh(args: argparse.Namespace) -> None:
 
 
 def _cmd_visc(args: argparse.Namespace) -> None:
-    key = (args.polymer.upper(), args.solvent)
-    if key not in MARK_HOUWINK:
+    p_in, s_in = args.polymer.strip().upper(), args.solvent.strip().lower()
+    mh = next((v for (p, s), v in MARK_HOUWINK.items() if p.upper() == p_in and s.lower() == s_in), None)
+    if mh is None:
         pairs = ", ".join(f"{p}/{s}" for p, s in MARK_HOUWINK)
-        raise SystemExit(f"visc: no Mark-Houwink data for {key[0]}/{key[1]}; available: {pairs}")
-    mh = MARK_HOUWINK[key]
+        raise SystemExit(f"visc: no Mark-Houwink data for {p_in}/{args.solvent}; available: {pairs}")
     print(f"{mh.polymer} in {mh.solvent} at {mh.temperature - 273.15:.1f} degC: K = {mh.K} mL/g, a = {mh.a}")
     if args.molar_mass is not None:
         iv = mh.intrinsic_viscosity(args.molar_mass)
@@ -154,9 +155,8 @@ def _cmd_step(args: argparse.Namespace) -> None:
     print(f"Step growth: p = {args.conversion}, r = {args.r}")
     print(f"  X_n = {xn:.2f}")
     if args.r == 1:
-        print(
-            f"  X_w = {(1 + args.conversion) / (1 - args.conversion):.2f}, dispersity = 1 + p = {1 + args.conversion:.3f}"
-        )
+        xw = math.inf if args.conversion >= 1.0 else (1.0 + args.conversion) / (1.0 - args.conversion)
+        print(f"  X_w = {xw:.2f}, dispersity = 1 + p = {1 + args.conversion:.3f}")
     if args.monomer_mass:
         print(f"  M_n = {xn * args.monomer_mass:,.0f} g/mol")
     if args.f:

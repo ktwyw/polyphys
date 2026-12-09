@@ -1,6 +1,6 @@
 """Elementary Polymer Physics - Week 12 - Lab Assignment #3: time-temperature superposition of DMA frequency sweeps.
 
-A polystyrene melt (M_w ~ 200 kg/mol, M_w/M_n ~ 1.5) was measured in a parallel-plate rheometer (strain 1 %)
+A polystyrene melt (M_w ~ 210 kg/mol, M_w/M_n ~ 1.1) was measured in a parallel-plate rheometer (strain 1 %)
 from 0.1 to 100 rad/s at seven temperatures between 130 and 190 degC. The data below are *illustrative*
 (tube-model spectrum + 2 % noise). Your tasks, reproduced by this script:
   1. reduce the moduli vertically with b_T = rho_ref T_ref / (rho T);
@@ -138,7 +138,8 @@ gp_master = 10 ** np.concatenate([reduced[T][1] for T in temps])[order_x]
 gpp_master = 10 ** np.concatenate([reduced[T][2] for T in temps])[order_x]
 tan_d = gpp_master / gp_master
 sign = np.sign(gp_master - gpp_master)
-i_c = int(np.argmax(sign > 0))  # first point where G' > G''
+crossings = np.flatnonzero((sign[:-1] <= 0) & (sign[1:] > 0))
+i_c = int(crossings[0]) + 1 if len(crossings) else int(np.argmax(sign > 0))  # first crossing where G' > G''
 w_c = 10 ** np.interp(
     0.0, [math.log10(tan_d[i_c]), math.log10(tan_d[i_c - 1])], [x_all[order_x][i_c], x_all[order_x][i_c - 1]]
 )
@@ -154,7 +155,7 @@ print(
     f"  plateau modulus (min tan d) G_N^0 = {G_N / 1e6:.3f} MPa at w a_T = {w_master[i_min]:.0f} rad/s (tan d = {tan_d[i_min]:.2f})"
 )
 print(
-    f"  entanglement molar mass     M_e = rho R T / G_N^0 = {Me:,.0f} g/mol  (database {ps.entanglement_mass:,.0f}; see w12_01 for the 4/5)"
+    f"  entanglement molar mass     M_e = (4/5) rho R T / G_N^0 = {Me:,.0f} g/mol  (database {ps.entanglement_mass:,.0f}; see w12_01 for the 4/5)"
 )
 print(f"  zero-shear viscosity        eta_0 ~ G''/w at the lowest frequencies = {eta0:.3g} Pa s")
 print("\nDiscussion points: Why must b_T be applied before shifting? Why does the plateau make horizontal shifting")

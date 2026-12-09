@@ -66,12 +66,12 @@ else:
     rs = [i * 0.25 for i in range(0, 320)]
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     axes[0].plot(rs, [chain.pdf(r) for r in rs])
-    axes[0].set(xlabel="|R| [nm]", ylabel="P(R) [1/nm$^3$]", title="Gaussian pdf of the vector R")
+    axes[0].set(xlabel="|R| [nm]", ylabel=r"P(R) [1/nm$^3$]", title="Gaussian pdf of the vector R")
     axes[1].plot(rs, [chain.radial_pdf(r) for r in rs])
     for x, lab in ((most_probable_end_to_end(N, b), "R*"), (mean_end_to_end(N, b), "<|R|>"), (chain.end_to_end, "R_0")):
         axes[1].axvline(x, ls=":", color="grey")
         axes[1].text(x, 0.005, lab, rotation=90, va="bottom", fontsize=8)
-    axes[1].set(xlabel="|R| [nm]", ylabel="4$\\pi$R$^2$P(R) [1/nm]", title="radial distribution of |R|")
+    axes[1].set(xlabel="|R| [nm]", ylabel=r"4$\pi$R$^2$P(R) [1/nm]", title="radial distribution of |R|")
     for ax in axes:
         ax.grid(alpha=0.4)
     fig.suptitle(f"PS, M = {M:,.0f} g/mol: N = {N:.0f}, b = {b} nm, R_0 = {math.sqrt(N) * b:.1f} nm")

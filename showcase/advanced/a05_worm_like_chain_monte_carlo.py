@@ -202,7 +202,8 @@ print(f"{'<R^2> MC vs exact discrete chain, chi^2/point':<46} {chi2:>10.2f} {'~1
 print(f"{'<R^2>(L = 200 l) vs Kratky-Porod with l_p':<46} {r2_sim[-1] / r2_kp[-1]:>10.3f} {1.0:>10.3f}")
 print(f"{'  ... with the nominal l_p = kappa l':<46} {r2_sim[-1] / r2_kp_nominal[-1]:>10.3f} {1.0:>10.3f}")
 print(f"{'force-extension: max |MC - exact| / sigma':<46} {z_score.max():>10.2f} {'< 3':>10}")
-print(f"{'low force slope (x/L)/(f l_p/kT), F = 0.05-0.1':<46} {exact_inf[0] / forces[0]:>10.3f} {2 / 3:>10.3f}")
+low_f_label = f"low force slope (x/L)/(f l_p/kT), F = {forces[0]:g}"
+print(f"{low_f_label:<46} {exact_inf[0] / forces[0]:>10.3f} {2 / 3:>10.3f}")
 print(f"{'max error of Marko-Siggia x/L at fixed force':<46} {x_err[kx]:>+10.1%} {'~ -10%':>10}")
 print(f"{'  ... located at f l_p/kT':<46} {F_chk[kx]:>10.2f} {'':>10}")
 print(f"{'max error of Marko-Siggia force at fixed x/L':<46} {rel_err[k]:>+10.1%} {'':>10}")

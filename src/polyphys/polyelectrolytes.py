@@ -57,59 +57,97 @@ def manning_parameter(
     return bjerrum_length(temperature, relative_permittivity) / charge_spacing
 
 
-def condensed_fraction(charge_spacing: float, valence: int = 1, temperature: float = 298.15) -> float:
+def condensed_fraction(
+    charge_spacing: float,
+    valence: int = 1,
+    temperature: float = 298.15,
+    relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+) -> float:
     """Fraction of counterions condensed by Manning's criterion: 1 - 1/(z xi) if z xi > 1, else 0.
 
     >>> round(condensed_fraction(0.17), 3)   # DNA: 76 % of monovalent counterions condensed
     0.762
     """
-    xi = manning_parameter(charge_spacing, temperature)
+    xi = manning_parameter(charge_spacing, temperature, relative_permittivity)
     return max(0.0, 1.0 - 1.0 / (valence * xi))
 
 
-def effective_charge_spacing(charge_spacing: float, temperature: float = 298.15) -> float:
+def effective_charge_spacing(
+    charge_spacing: float,
+    temperature: float = 298.15,
+    relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+) -> float:
     """After condensation the effective spacing cannot be shorter than l_B [nm]."""
-    return max(charge_spacing, bjerrum_length(temperature))
+    return max(charge_spacing, bjerrum_length(temperature, relative_permittivity))
 
 
-def osf_persistence_length(charge_spacing: float, ionic_strength_m: float, temperature: float = 298.15) -> float:
+def osf_persistence_length(
+    charge_spacing: float,
+    ionic_strength_m: float,
+    temperature: float = 298.15,
+    relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+) -> float:
     """Odijk-Skolnick-Fixman electrostatic persistence length l_OSF = l_B / (4 kappa^2 A^2) [nm].
 
     Uses the effective (Manning-renormalised) charge spacing.
     """
-    a = effective_charge_spacing(charge_spacing, temperature)
-    kappa = 1.0 / debye_length(ionic_strength_m, temperature)
-    return bjerrum_length(temperature) / (4.0 * kappa**2 * a**2)
+    a = effective_charge_spacing(charge_spacing, temperature, relative_permittivity)
+    kappa = 1.0 / debye_length(ionic_strength_m, temperature, relative_permittivity)
+    return bjerrum_length(temperature, relative_permittivity) / (4.0 * kappa**2 * a**2)
 
 
 def total_persistence_length(
-    intrinsic: float, charge_spacing: float, ionic_strength_m: float, temperature: float = 298.15
+    intrinsic: float,
+    charge_spacing: float,
+    ionic_strength_m: float,
+    temperature: float = 298.15,
+    relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
 ) -> float:
     """l_p = l_0 + l_OSF [nm]."""
-    return intrinsic + osf_persistence_length(charge_spacing, ionic_strength_m, temperature)
+    return intrinsic + osf_persistence_length(charge_spacing, ionic_strength_m, temperature, relative_permittivity)
 
 
-def electrostatic_blob(N: float, b: float, charge_fraction: float, temperature: float = 298.15) -> tuple[float, float]:
+def electrostatic_blob(
+    N: float,
+    b: float,
+    charge_fraction: float,
+    temperature: float = 298.15,
+    relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+) -> tuple[float, float]:
     """(blob size xi_e, monomers per blob g_e) in salt-free solution: g_e = (u f^2)^(-2/3), xi_e = b g_e^(1/2) (theta-like inside).
 
     u = l_B / b is the reduced Bjerrum length and f the fraction of charged monomers.
+    When f = 0 (or g_e >= N), the entire chain lies inside a single Gaussian blob of size b sqrt(N).
     """
-    u = bjerrum_length(temperature) / b
-    g = (u * charge_fraction**2) ** (-2.0 / 3.0)
-    g = min(g, N)
+    if not 0.0 <= charge_fraction <= 1.0:
+        raise ValueError("charge_fraction must lie between 0 and 1.")
+    if charge_fraction == 0.0:
+        return b * math.sqrt(N), float(N)
+    u = bjerrum_length(temperature, relative_permittivity) / b
+    g = min((u * charge_fraction**2) ** (-2.0 / 3.0), float(N))
     return b * math.sqrt(g), g
 
 
-def salt_free_chain_size(N: float, b: float, charge_fraction: float, temperature: float = 298.15) -> float:
-    """Extended polyelectrolyte: R ~ N b (u f^2)^(1/3) [nm] (chain of electrostatic blobs), capped at N b."""
-    u = bjerrum_length(temperature) / b
-    return min(N * b * (u * charge_fraction**2) ** (1.0 / 3.0), N * b)
+def salt_free_chain_size(
+    N: float,
+    b: float,
+    charge_fraction: float,
+    temperature: float = 298.15,
+    relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+) -> float:
+    """Extended polyelectrolyte: R = (N / g_e) xi_e [nm] (chain of electrostatic blobs), floored at b sqrt(N) and capped at N b."""
+    xi, g = electrostatic_blob(N, b, charge_fraction, temperature, relative_permittivity)
+    return min((N / g) * xi, N * b)
 
 
 def donnan_ratio(polyion_charge_concentration: float, salt_concentration: float) -> float:
     """Donnan partition: ratio of salt inside to outside a gel/solution with fixed-charge concentration c_p (1:1 salt)."""
     cp, cs = polyion_charge_concentration, salt_concentration
-    return (math.sqrt(cp**2 + 4.0 * cs**2) - cp) / (2.0 * cs)
+    if cp < 0.0 or cs < 0.0:
+        raise ValueError("concentrations must be non-negative.")
+    if cs == 0.0:
+        return 0.0 if cp > 0.0 else 1.0
+    return (2.0 * cs) / (math.hypot(cp, 2.0 * cs) + cp)
 
 
 def donnan_osmotic_pressure(
@@ -119,4 +157,8 @@ def donnan_osmotic_pressure(
     from .constants import R_GAS
 
     cp, cs = polyion_charge_concentration, salt_concentration
-    return R_GAS * temperature * (math.sqrt(cp**2 + 4.0 * cs**2) - 2.0 * cs) * 1e3
+    if cp < 0.0 or cs < 0.0:
+        raise ValueError("concentrations must be non-negative.")
+    if cp == 0.0:
+        return 0.0
+    return R_GAS * temperature * (cp**2 / (math.hypot(cp, 2.0 * cs) + 2.0 * cs)) * 1e3

@@ -24,7 +24,7 @@ python /path/to/polyphys/showcase/animations/g03_spinodal_decomposition.py      
 | App | How to start | What it does |
 |---|---|---|
 | **PolyPhys Studio** | `streamlit run showcase/apps/polyphys_studio.py` | Six live calculators in your browser: chain dimensions, molar-mass distribution, Flory–Huggins phase diagram, force–extension, viscoelastic models, time–temperature superposition |
-| Flory–Huggins explorer | `python showcase/apps/explorer_flory_huggins.py` | Drag sliders for N and chi and watch the free-energy curve, the common tangent and the phase diagram respond |
+| Flory–Huggins explorer | `python showcase/apps/explorer_flory_huggins.py` | Drag sliders for `N`, `chi` and `phi_A` and watch the free-energy curve, the common tangent and the phase diagram respond |
 | Maxwell explorer | `python showcase/apps/explorer_maxwell.py` | Change modulus and relaxation time and see creep, stress relaxation and G′/G″ change together |
 
 PolyPhys Studio can be published for free on [Streamlit Community Cloud](https://streamlit.io/cloud)
@@ -37,7 +37,7 @@ so that students can use it from a phone. The two explorers need only matplotlib
 | `a01_self_avoiding_walks.py` | Ideal random walks vs. self-avoiding walks (pivot algorithm in numpy, Rosenbluth cross-check) | Flory exponent ν = 0.5876 (Clisby 2010) vs. 1/2; ⟨R²⟩/⟨R_g²⟩ = 6 and ≈ 6.25 |
 | `a02_rouse_brownian_dynamics.py` | Brownian dynamics of an ensemble of bead-spring chains | Rouse τ_p = τ_1/p² (exact discrete modes), D = kT/(Nζ), monomer MSD = (12kTb²t/πζ)^½ |
 | `a03_flory_huggins_phase_diagram.py` | Binodal and spinodal of PS/cyclohexane for 20 kg/mol – 10 Mg/mol | Critical-point formulas, equal chemical potentials, mean-field β = ½, Shultz–Flory extrapolation to θ |
-| `a04_leibler_rpa_block_copolymers.py` | RPA structure factor of diblock melts approaching the ODT | Leibler (1980): (χN)_s = 10.495, q*R_g = 1.946; N/S(q*) = 2[(χN)_s − χN]; Fredrickson–Helfand shift |
+| `a04_leibler_rpa_block_copolymers.py` | RPA structure factor of diblock melts approaching the ODT | Leibler (1980): `(χN)_s = 10.495`, `q*R_g = 1.946`; `N/S(q*) = 2[(χN)_s − χN]`; Fredrickson–Helfand shift |
 | `a05_worm_like_chain_monte_carlo.py` | Discrete worm-like chains: direct sampling and Metropolis under tension | Kratky–Porod ⟨R²⟩, exact transfer-matrix solution; ~8 % error of the Marko–Siggia interpolation |
 | `a06_tube_model_reptation.py` | Primitive-chain Monte Carlo of reptation; Doi–Edwards G(t), G′, G″ | ψ(t) = Σ 8/(p²π²) e^(−p²t/τ_d), τ_d ∝ N³, η₀ = (π²/12) G_N τ_d, J_e G_N = 6/5 |
 
