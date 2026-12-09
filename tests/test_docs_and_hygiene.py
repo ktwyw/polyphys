@@ -16,6 +16,7 @@ MATH_HAZARDS = (
     (re.compile(r"\^\*"), "unescaped ^* inside Markdown/MathJax (use ^{\\ast})"),
     (re.compile(r"\(\$"), "($ inline-math delimiter adjacency"),
     (re.compile(r"\$\)"), "$) inline-math delimiter adjacency"),
+    (re.compile(r"[–—]\$|\$[–—]"), "en/em-dash adjacent to $ delimiter"),
     (re.compile(r"\\[,;!]"), r"backslash before ASCII punctuation (\, \; \!) stripped by CommonMark"),
 )
 

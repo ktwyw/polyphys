@@ -331,7 +331,7 @@ F(x,f) = \frac{g_1(1,x)}{g_1(f,x) g_1(1-f,x) - \frac14\left[g_1(1,x) - g_1(f,x) 
 
 The spinodal is $(\chi N)_s = \tfrac12\min_xF(x,f)$: $10.495$ at $f = 1/2$, where the peak sits at $q^{\ast}R_g = 1.946$.
 Strong-segregation lamellar period $d \approx 1.1 bN^{2/3}\chi^{1/6}$ (Semenov 1985); near the ODT $d = 2\pi/q^{\ast}$.
-Morphology by minority fraction: spheres $<0.17$, cylinders $0.17$–$0.28$, gyroid $0.28$–$0.34$, lamellae above.
+Morphology by minority fraction: spheres < 0.17, cylinders 0.17–0.28, gyroid 0.28–0.34, lamellae 0.34–0.50.
 
 ## Scattering — `scattering`
 
