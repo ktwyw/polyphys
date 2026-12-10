@@ -9,7 +9,7 @@ description = "Elementary polymer physics in pure Python: chain statistics, solu
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "DATA_LICENSE.md"]
 authors = [{ name = "Yanwei Wang", email = "wangyanwei@gmail.com" }]
 keywords = ["polymer physics", "polymer science", "Flory-Huggins", "rubber elasticity", "reptation", "viscoelasticity", "glass transition", "crystallization", "scattering", "education", "chemical engineering", "materials science"]
 classifiers = [

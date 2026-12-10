@@ -10,7 +10,7 @@ animations, publication-quality figures and an interactive web app.**
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Core dependencies](https://img.shields.io/badge/core%20dependencies-none-brightgreen.svg)](pyproject.toml)
 [![Validated](https://img.shields.io/badge/validation-115%2F115%20checks-brightgreen.svg)](docs/VALIDATION.md)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License: MIT / CC BY 4.0](https://img.shields.io/badge/license-MIT%20%2F%20CC%20BY%204.0-green.svg)](LICENSE)
 
 <img src="docs/images/spinodal_decomposition.gif" width="780" alt="Spinodal decomposition of a polymer blend computed with the Cahn-Hilliard showcase script">
 
@@ -290,31 +290,27 @@ original sources for design work.
 - [ ] Semiflexible-chain force–extension beyond Marko–Siggia
 - [ ] Optional NumPy vectorisation for parameter sweeps
 
-Ideas and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Ideas, bug reports and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) or open an [issue](https://github.com/ktwyw/polyphys/issues).
 
 ## Author
 
-**Yanwei Wang** — School of Engineering, Nazarbayev University, Astana, Kazakhstan [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--8488--9833-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0002-8488-9833)
-
-This is a personal project, developed to support teaching an introductory polymer physics course at
-Nazarbayev University. Interests: multiscale modelling, complex fluids and rheology, and transport phenomena.
-
-[NU Researcher Profile](https://research.nu.edu.kz/en/persons/yanwei-wang/) ·
-[GitHub](https://github.com/ktwyw) ·
-[ORCID](https://orcid.org/0000-0002-8488-9833) ·
-[Google Scholar](https://scholar.google.com/citations?user=PAAv_KMAAAAJ&hl=en) ·
-[ResearchGate](https://www.researchgate.net/profile/Yanwei-Wang-19) ·
-[LinkedIn](https://www.linkedin.com/in/yanwei-wang-1228b12/) ·
-wangyanwei@gmail.com
-
-Questions, corrections and suggestions are welcome as
-[GitHub issues](https://github.com/ktwyw/polyphys/issues).
+**Yanwei Wang** · School of Engineering, Nazarbayev University, Astana, Kazakhstan · [wangyanwei@gmail.com](mailto:wangyanwei@gmail.com) · [NU Researcher Profile](https://research.nu.edu.kz/en/persons/yanwei-wang/) · ORCID [0000-0002-8488-9833](https://orcid.org/0000-0002-8488-9833) · [GitHub @ktwyw](https://github.com/ktwyw)
 
 ## Citing
 
-If you use `polyphys` in teaching or research, please cite it using the metadata in
-[`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button).
+If you use `polyphys` or its teaching materials, please cite it via [`CITATION.cff`](CITATION.cff) or:
+
+```bibtex
+@software{Wang2026polyphys,
+  author  = {Wang, Yanwei},
+  title   = {polyphys: Elementary Polymer Physics in {Python} for Teaching and Practice},
+  year    = {2026},
+  version = {0.2.0},
+  url     = {https://github.com/ktwyw/polyphys}
+}
+```
 
 ## License
 
-[MIT](LICENSE)
+- Code (`src/polyphys/`, `examples/`, `course/`, `showcase/`, `tests/`, and notebook code cells): MIT ([`LICENSE`](LICENSE))
+- Text, figures, and notebook outputs: CC BY 4.0 ([`DATA_LICENSE.md`](DATA_LICENSE.md)); tabulated literature parameters in `src/polyphys/polymers.py` and `docs/validate.py` remain under the conditions of their original sources (see [`DATA_LICENSE.md`](DATA_LICENSE.md) and [`docs/THEORY.md`](docs/THEORY.md))

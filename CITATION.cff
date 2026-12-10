@@ -11,7 +11,9 @@ authors:
     website: "https://research.nu.edu.kz/en/persons/yanwei-wang/"
 version: 0.2.0
 date-released: 2026-12-10
-license: MIT
+license:
+  - MIT
+  - CC-BY-4.0
 repository-code: "https://github.com/ktwyw/polyphys"
 keywords:
   - polymer physics
