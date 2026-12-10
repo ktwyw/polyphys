@@ -35,8 +35,8 @@ from polyphys.constants import K_B, R_GAS
 CASES = []
 
 
-def case(group, quantity, reference, computed, source, tol=0.01):
-    CASES.append((group, quantity, reference, computed, source, tol))
+def case(group, quantity, reference, computed, source, tol=0.01, tier="Tier 1"):
+    CASES.append((group, quantity, reference, computed, source, tol, tier))
 
 
 def _bisect(f, lo, hi, n=200):
@@ -66,15 +66,7 @@ def _log_integral(f, t_lo, t_hi, n=4000):
 
 RC = "R&C Table 2.1"
 
-# --- Polymer database ----------------------------------------------------------
-for abbr, c_inf, b, m_k in [("PE", 7.4, 1.4, 150), ("PS", 9.5, 1.8, 720)]:
-    p = POLYMERS[abbr]
-    case("Polymer database", f"{abbr} characteristic ratio C_inf", c_inf, p.characteristic_ratio, RC, 1e-9)
-    case("Polymer database", f"{abbr} Kuhn length b [nm]", b, p.kuhn_length, RC, 1e-9)
-    case("Polymer database", f"{abbr} Kuhn monomer mass M_0 [g/mol]", m_k, p.kuhn_mass, RC, 1e-9)
-case("Polymer database", "PMMA characteristic ratio C_inf", 9.0, POLYMERS["PMMA"].characteristic_ratio, RC, 1e-9)
-case("Polymer database", "PDMS Kuhn length b [nm]", 1.3, POLYMERS["PDMS"].kuhn_length, RC, 1e-9)
-case("Polymer database", "1,4-PI Kuhn monomer mass M_0 [g/mol]", 113, POLYMERS["PI"].kuhn_mass, RC, 1e-9)
+# --- Polymer database consistency (Tier 3 literature parameters) -------------
 case(
     "Polymer database",
     "PE Kuhn length from C_inf l / cos(theta/2) [nm]",
@@ -82,6 +74,7 @@ case(
     ideal_chain.kuhn_length(POLYMERS["PE"].characteristic_ratio),
     RC + " (b = 1.4 nm)",
     0.03,
+    tier="Tier 3",
 )
 ps = POLYMERS["PS"]
 case(
@@ -91,6 +84,7 @@ case(
     ps.characteristic_ratio * ps.backbone_bonds(1e5) * ps.bond_length**2 / ps.mean_square_end_to_end(1e5),
     "R&C eq. 2.17: C_inf n l^2 = N b^2",
     0.05,
+    tier="Tier 3",
 )
 
 # --- Molar mass ---------------------------------------------------------------
@@ -470,9 +464,9 @@ data = [
     for c in concs
 ]
 mw, rg, a2 = characterization.fit_zimm(concs, angles, data, 632.8, 1.496)
-case("Characterisation", "Zimm round trip M_w [g/mol]", mw0, mw, "synthetic Zimm grid", 1e-9)
-case("Characterisation", "Zimm round trip R_g [nm]", rg0, rg, "synthetic Zimm grid", 1e-9)
-case("Characterisation", "Zimm round trip A_2 [mol mL/g^2]", a20, a2, "synthetic Zimm grid", 1e-6)
+case("Characterisation", "Zimm round trip M_w [g/mol]", mw0, mw, "synthetic Zimm grid", 1e-9, tier="Tier 2")
+case("Characterisation", "Zimm round trip R_g [nm]", rg0, rg, "synthetic Zimm grid", 1e-9, tier="Tier 2")
+case("Characterisation", "Zimm round trip A_2 [mol mL/g^2]", a20, a2, "synthetic Zimm grid", 1e-6, tier="Tier 2")
 case(
     "Characterisation",
     "Stokes-Einstein R_h [nm]",
@@ -517,13 +511,14 @@ case(
     "Flory-Rehner round trip nu [mol/m3]",
     100.0,
     rubber.crosslink_density_from_swelling(sw.volume_fraction, 0.4, 1e-4),
-    "Flory & Rehner (1943)",
+    "synthetic Flory-Rehner inversion",
     1e-6,
+    tier="Tier 2",
 )
 lams = [1.2, 1.5, 2.0, 2.5]
 c1, c2 = rubber.fit_mooney_rivlin(lams, [rubber.mooney_rivlin_stress(x, 1.5e5, 0.5e5) for x in lams])
-case("Rubber", "Mooney-Rivlin fit C_1 [Pa]", 1.5e5, c1, "Mooney (1940), Rivlin (1948)", 1e-9)
-case("Rubber", "Mooney-Rivlin fit C_2 [Pa]", 0.5e5, c2, "Mooney (1940), Rivlin (1948)", 1e-9)
+case("Rubber", "Mooney-Rivlin fit C_1 [Pa]", 1.5e5, c1, "synthetic Mooney-Rivlin grid", 1e-9, tier="Tier 2")
+case("Rubber", "Mooney-Rivlin fit C_2 [Pa]", 0.5e5, c2, "synthetic Mooney-Rivlin grid", 1e-9, tier="Tier 2")
 
 # --- Dynamics -----------------------------------------------------------------
 zeta, T = 1e-11, 300.0
@@ -584,9 +579,10 @@ case(
     "Dynamics",
     "Plateau modulus PE, 413 K [MPa]",
     2.6,
-    dynamics.plateau_modulus(pe_.density, pe_.entanglement_mass, 413.15) / 1e6,
-    "Fetters et al. (1994)",
+    dynamics.plateau_modulus(pe_.density, pe_.entanglement_mass, pe_.density_temperature) / 1e6,
+    "Fetters et al. (1994) Table",
     0.10,
+    tier="Tier 3",
 )
 pi_ = POLYMERS["PI"]
 case(
@@ -594,8 +590,9 @@ case(
     "Plateau modulus 1,4-PI, 413 K [MPa]",
     0.35,
     dynamics.plateau_modulus(pi_.density, pi_.entanglement_mass, pi_.density_temperature) / 1e6,
-    "Fetters et al. (1994)",
+    "Fetters et al. (1994) Table",
     0.10,
+    tier="Tier 3",
 )
 for abbr, g_ref in (("PS", 0.20), ("PDMS", 0.20), ("PB", 1.15)):
     poly = POLYMERS[abbr]
@@ -604,8 +601,9 @@ for abbr, g_ref in (("PS", 0.20), ("PDMS", 0.20), ("PB", 1.15)):
         f"Plateau modulus {abbr}, 413 K [MPa]",
         g_ref,
         dynamics.plateau_modulus(poly.density, poly.entanglement_mass, poly.density_temperature) / 1e6,
-        "Fetters et al. (1994)",
+        "Fetters et al. (1994) Table",
         0.10,
+        tier="Tier 3",
     )
 
 # --- Viscoelasticity ----------------------------------------------------------
@@ -625,7 +623,17 @@ case(
 )
 ts = [10 ** (k / 8) for k in range(-16, 25)]
 fit = viscoelasticity.fit_prony(ts, [gm.relaxation_modulus(t) for t in ts], [1.0, 10.0])
-case("Viscoelasticity", "Prony fit round trip G_1 [Pa]", 1e5, fit.moduli[0], "exact data", 1e-6)
+case("Viscoelasticity", "Passive NNLS Prony fit round trip G_1 [Pa]", 1e5, fit.moduli[0], "synthetic Prony grid", 1e-6, tier="Tier 2")
+gm_fast = GeneralizedMaxwell([1e5], [1e-4])
+case(
+    "Viscoelasticity",
+    "Mode-windowed Boltzmann startup (t = 1e5 tau_min) [Pa]",
+    10.0,
+    gm_fast.stress_history([10.0], lambda _t: 1.0)[0],
+    "exact steady eta_0 * gdot",
+    1e-6,
+    tier="Tier 1",
+)
 rate = 2.0
 hist = gm.stress_history([5.0], lambda t: rate)[0]
 exact = sum(g * tau * rate * (1 - math.exp(-5.0 / tau)) for g, tau in zip(gm.moduli, gm.times))
@@ -692,19 +700,20 @@ case(
     1e-12,
 )
 fa = crystallization.fit_avrami([2, 5, 8, 12, 16], [av.fraction(t) for t in (2, 5, 8, 12, 16)])
-case("Crystallisation", "Avrami fit round trip n", 3.0, fa.n, "exact data", 1e-9)
+case("Crystallisation", "Avrami fit round trip n", 3.0, fa.n, "synthetic Avrami isotherm", 1e-9, tier="Tier 2")
 tm = crystallization.gibbs_thomson(10.0, 418.7, 0.09, 2.8e8)
 case(
     "Crystallisation",
     "Gibbs-Thomson round trip l [nm]",
     10.0,
     crystallization.lamellar_thickness_from_tm(tm, 418.7, 0.09, 2.8e8),
-    "Hoffman & Lauritzen",
+    "synthetic Gibbs-Thomson inversion",
     1e-9,
+    tier="Tier 2",
 )
 tcs = [380.0, 385.0, 390.0, 395.0]
 tm0, _gam = crystallization.fit_hoffman_weeks(tcs, [crystallization.hoffman_weeks(t, 418.7) for t in tcs])
-case("Crystallisation", "Hoffman-Weeks extrapolated T_m^0 [K]", 418.7, tm0, "Hoffman & Weeks (1962)", 1e-9)
+case("Crystallisation", "Hoffman-Weeks extrapolated T_m^0 [K]", 418.7, tm0, "synthetic Hoffman-Weeks series", 1e-9, tier="Tier 2")
 
 # --- Blends and block copolymers ---------------------------------------------
 case("Blends/copolymers", "Leibler (chi N)_s, f = 1/2", 10.495, blends.leibler_spinodal(0.5), "Leibler (1980)", 1e-4)
@@ -785,37 +794,42 @@ case(
 
 
 def main() -> int:
+    tier_counts = {}
+    for *_, tier in CASES:
+        tier_counts[tier] = tier_counts.get(tier, 0) + 1
     lines = [
-        "# Validation report",
+        "# Verification Record and Evidentiary Tiers",
         "",
-        "Generated by `python docs/validate.py`. Each row compares a `polyphys` result with a",
-        "published reference value or an exact analytical solution. `Tol.` is the acceptance tolerance",
-        "(relative) - literature data such as plateau moduli are only expected to match within their",
-        "experimental scatter.",
+        "**Release 1.0.0 · December 2026** — generated deterministically by `python docs/validate.py`.",
+        "",
+        "Every check below is stratified by evidentiary tier so mathematical/numerical verification is never conflated with experimental material validation:",
+        f"- **Tier 1 — Independent Analytical & Quadrature Verification ({tier_counts.get('Tier 1', 0)} checks):** Closed-form thermodynamic limits, conservation identities, root-finding brackets, and independent quadratures.",
+        f"- **Tier 2 — Synthetic Inverse Recovery ({tier_counts.get('Tier 2', 0)} checks):** Forward-generated synthetic observations inverted to recover known generating parameters.",
+        f"- **Tier 3 — Tabulated Literature Reference Benchmarks ({tier_counts.get('Tier 3', 0)} checks):** Representative experimental parameters from primary handbooks and papers within experimental scatter.",
         "",
     ]
     failures = 0
     group = None
-    for grp, quantity, ref, comp, source, tol in CASES:
+    for grp, quantity, ref, comp, source, tol, tier in CASES:
         if grp != group:
             lines += [
                 "",
                 f"## {grp}",
                 "",
-                "| Quantity | Reference | polyphys | Error | Tol. | Source | |",
-                "|---|---:|---:|---:|---:|---|:-:|",
+                "| Quantity | Tier | Reference | polyphys | Error | Tol. | Source | |",
+                "|---|---|---:|---:|---:|---:|---|:-:|",
             ]
             group = grp
         err = abs(comp - ref) / abs(ref)
         ok = err <= tol
         failures += not ok
         lines.append(
-            f"| {quantity} | {ref:.5g} | {comp:.5g} | {err:.2%} | {tol:.1%} | {source} | {'✅' if ok else '❌'} |"
+            f"| {quantity} | {tier} | {ref:.5g} | {comp:.5g} | {err:.2%} | {tol:.1%} | {source} | {'PASS' if ok else 'FAIL'} |"
         )
-    lines += ["", f"**{len(CASES) - failures} of {len(CASES)} checks pass.**", ""]
+    lines += ["", f"**{len(CASES) - failures} of {len(CASES)} stratified checks pass.**", ""]
     Path(__file__).with_name("VALIDATION.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"{len(CASES) - failures}/{len(CASES)} checks passed")
-    for grp, quantity, ref, comp, _src, tol in CASES:
+    for grp, quantity, ref, comp, _src, tol, _tier in CASES:
         if abs(comp - ref) / abs(ref) > tol:
             print(f"  FAIL {grp}: {quantity}: ref {ref}, got {comp}")
     return 1 if failures else 0

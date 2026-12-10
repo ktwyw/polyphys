@@ -106,11 +106,16 @@ def uniaxial_stress(stretch: float, modulus: float, true_stress: bool = False) -
 
 def stretch_for_stress(stress: float, modulus: float) -> float:
     """Invert the neo-Hookean engineering stress-stretch relation (lambda >= 1 for tension)."""
+    if modulus <= 0.0:
+        raise ValueError("modulus must be positive.")
     if stress == 0.0:
         return 1.0
     if stress > 0:
         return positive_root(lambda lam: uniaxial_stress(lam, modulus) - stress, 1.5)
-    return bisect(lambda lam: uniaxial_stress(lam, modulus) - stress, 1e-3, 1.0)
+    lo = min(0.5, math.sqrt(modulus / abs(stress)) * 0.5)
+    while uniaxial_stress(lo, modulus) - stress > 0.0:
+        lo *= 0.5
+    return bisect(lambda lam: uniaxial_stress(lam, modulus) - stress, lo, 1.0)
 
 
 def equibiaxial_stress(stretch: float, modulus: float) -> float:
@@ -218,19 +223,40 @@ def equilibrium_swelling(
     >>> round(r.volume_fraction, 4), round(r.swelling_ratio, 2)
     (0.1687, 5.93)
     """
-    if chi >= 0.5 and strand_density_mol <= 0:
-        raise ValueError("No swelling equilibrium without a network in a poor solvent.")
+    if strand_density_mol <= 0.0 or solvent_molar_volume <= 0.0:
+        raise ValueError("strand_density_mol and solvent_molar_volume must be positive for a crosslinked network.")
 
-    def res(p: float) -> float:
-        return flory_rehner_residual(p, chi, strand_density_mol, solvent_molar_volume)
+    def res_log_u(u: float) -> float:
+        # u = ln(phi) < 0
+        phi = math.exp(u)
+        return flory_rehner_residual(phi, chi, strand_density_mol, solvent_molar_volume)
 
-    lo = 1e-9
-    while res(lo) <= 0.0 and lo > 1e-300:
-        lo *= 1e-3
-    gap = 1e-9
-    while res(1.0 - gap) >= 0.0 and gap > 1e-16:
-        gap *= 1e-2
-    phi = bisect(res, lo, 1.0 - gap)
+    def res_log_v(v: float) -> float:
+        # v = ln(1 - phi) < 0 so 1 - phi = exp(v) never hits float64 1.0 - gap == 1.0 at large chi
+        phi = -math.expm1(v)
+        return v + phi + chi * phi**2 + solvent_molar_volume * strand_density_mol * (phi ** (1.0 / 3.0) - phi / 2.0)
+
+    mid_res = res_log_v(math.log(0.5))
+    if mid_res <= 0.0:
+        # Root lies in (0, 0.5]: solve in u = ln(phi)
+        u_hi = math.log(0.5)
+        u_lo = -20.0
+        while res_log_u(u_lo) <= 0.0:
+            u_lo *= 2.0
+            if u_lo < -700.0:
+                raise RuntimeError("Could not bracket dilute swelling equilibrium.")
+        phi = math.exp(bisect(res_log_u, u_lo, u_hi))
+    else:
+        # Root lies in (0.5, 1): solve in v = ln(1 - phi)
+        v_hi = math.log(0.5)
+        v_lo = -20.0
+        while res_log_v(v_lo) >= 0.0:
+            v_lo *= 2.0
+            if v_lo < -1e12:
+                raise RuntimeError("Could not bracket concentrated deswollen equilibrium.")
+        v_star = bisect(res_log_v, v_lo, v_hi, rtol=1e-15)
+        phi = min(-math.expm1(v_star), math.nextafter(1.0, 0.0))
+
     mx = None if density is None else density * 1e3 / (strand_density_mol * 1e-3)
     return SwellingResult(phi, 1.0 / phi, strand_density_mol * N_A, mx)
 
@@ -241,7 +267,13 @@ def crosslink_density_from_swelling(phi: float, chi: float, solvent_molar_volume
     >>> round(crosslink_density_from_swelling(0.1687, 0.4, 1.0e-4), 1)
     100.0
     """
-    return -(math.log(1.0 - phi) + phi + chi * phi**2) / (solvent_molar_volume * (phi ** (1.0 / 3.0) - phi / 2.0))
+    if not 0.0 < phi < 1.0 or solvent_molar_volume <= 0.0:
+        raise ValueError("phi must lie strictly in (0, 1) and solvent_molar_volume must be positive.")
+    mixing = -(phi**2) * (0.5 - chi + phi / 3.0 + 0.25 * phi**2) if phi < 1e-4 else math.log1p(-phi) + phi + chi * phi**2
+    nu = -mixing / (solvent_molar_volume * (phi ** (1.0 / 3.0) - phi / 2.0))
+    if nu <= 0.0:
+        raise ValueError("Inferred crosslink density is non-positive (phi exceeds uncrosslinked poor-solvent equilibrium).")
+    return nu
 
 
 def swelling_scaling(N_strand: float, b: float = 1.0, v: float = 1.0) -> float:

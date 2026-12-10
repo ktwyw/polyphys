@@ -76,9 +76,13 @@ def effective_charge_spacing(
     charge_spacing: float,
     temperature: float = 298.15,
     relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+    *,
+    valence: int = 1,
 ) -> float:
-    """After condensation the effective spacing cannot be shorter than l_B [nm]."""
-    return max(charge_spacing, bjerrum_length(temperature, relative_permittivity))
+    """After Manning condensation of z-valent counterions, effective spacing cannot be shorter than z l_B [nm]."""
+    if valence < 1:
+        raise ValueError("counterion valence must be a positive integer >= 1.")
+    return max(charge_spacing, valence * bjerrum_length(temperature, relative_permittivity))
 
 
 def osf_persistence_length(
@@ -86,12 +90,14 @@ def osf_persistence_length(
     ionic_strength_m: float,
     temperature: float = 298.15,
     relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+    *,
+    valence: int = 1,
 ) -> float:
-    """Odijk-Skolnick-Fixman electrostatic persistence length l_OSF = l_B / (4 kappa^2 A^2) [nm].
+    """Odijk-Skolnick-Fixman electrostatic persistence length l_OSF = l_B / (4 kappa^2 A_eff^2) [nm].
 
-    Uses the effective (Manning-renormalised) charge spacing.
+    Uses the effective (Manning-renormalised) charge spacing ``A_eff = max(A, z l_B)``.
     """
-    a = effective_charge_spacing(charge_spacing, temperature, relative_permittivity)
+    a = effective_charge_spacing(charge_spacing, temperature, relative_permittivity, valence=valence)
     kappa = 1.0 / debye_length(ionic_strength_m, temperature, relative_permittivity)
     return bjerrum_length(temperature, relative_permittivity) / (4.0 * kappa**2 * a**2)
 
@@ -102,9 +108,13 @@ def total_persistence_length(
     ionic_strength_m: float,
     temperature: float = 298.15,
     relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+    *,
+    valence: int = 1,
 ) -> float:
     """l_p = l_0 + l_OSF [nm]."""
-    return intrinsic + osf_persistence_length(charge_spacing, ionic_strength_m, temperature, relative_permittivity)
+    return intrinsic + osf_persistence_length(
+        charge_spacing, ionic_strength_m, temperature, relative_permittivity, valence=valence
+    )
 
 
 def electrostatic_blob(
@@ -113,18 +123,27 @@ def electrostatic_blob(
     charge_fraction: float,
     temperature: float = 298.15,
     relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+    *,
+    manning_condensation: bool = False,
 ) -> tuple[float, float]:
-    """(blob size xi_e, monomers per blob g_e) in salt-free solution: g_e = (u f^2)^(-2/3), xi_e = b g_e^(1/2) (theta-like inside).
+    """(blob size xi_e, monomers per blob g_e) in salt-free solution: g_e = (u f^2)^(-2/3), xi_e = b g_e^(1/2).
 
-    u = l_B / b is the reduced Bjerrum length and f the fraction of charged monomers.
-    When f = 0 (or g_e >= N), the entire chain lies inside a single Gaussian blob of size b sqrt(N).
+    u = l_B / b is the reduced Bjerrum length and f the fraction of charged monomers. Pass
+    ``manning_condensation=True`` to renormalise strongly charged backbones (u * f > 1) via
+    ``f_eff = min(f, 1/u)`` so ``g_e >= 1``. When f = 0 (or g_e >= N), the entire chain lies inside
+    a single Gaussian blob of size b sqrt(N).
     """
+    if N <= 0.0 or b <= 0.0:
+        raise ValueError("N and b must be positive.")
     if not 0.0 <= charge_fraction <= 1.0:
         raise ValueError("charge_fraction must lie between 0 and 1.")
     if charge_fraction == 0.0:
         return b * math.sqrt(N), float(N)
     u = bjerrum_length(temperature, relative_permittivity) / b
-    g = min((u * charge_fraction**2) ** (-2.0 / 3.0), float(N))
+    f_eff = min(charge_fraction, 1.0 / u) if (manning_condensation and u > 0.0) else charge_fraction
+    g = min((u * f_eff**2) ** (-2.0 / 3.0), float(N))
+    if manning_condensation:
+        g = max(min(1.0, float(N)), g)
     return b * math.sqrt(g), g
 
 
@@ -134,9 +153,13 @@ def salt_free_chain_size(
     charge_fraction: float,
     temperature: float = 298.15,
     relative_permittivity: float = WATER_RELATIVE_PERMITTIVITY,
+    *,
+    manning_condensation: bool = False,
 ) -> float:
     """Extended polyelectrolyte: R = (N / g_e) xi_e [nm] (chain of electrostatic blobs), floored at b sqrt(N) and capped at N b."""
-    xi, g = electrostatic_blob(N, b, charge_fraction, temperature, relative_permittivity)
+    xi, g = electrostatic_blob(
+        N, b, charge_fraction, temperature, relative_permittivity, manning_condensation=manning_condensation
+    )
     return min((N / g) * xi, N * b)
 
 

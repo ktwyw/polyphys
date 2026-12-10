@@ -1,0 +1,91 @@
+# Jupyter Book 2 (mystmd) configuration
+version: 1
+project:
+  title: "Computational Polymer Physics in Python"
+  description: "Chain statistics, Flory-Huggins phase equilibria, scattering, block-copolymer RPA, rubber elasticity, Rouse/Zimm/reptation dynamics, passive Prony viscoelasticity, glass transition, semicrystalline kinetics, and polyelectrolytes — learned by computing in 32 executed Jupyter notebooks backed by a zero-dependency pure-Python library."
+  authors:
+    - name: Yanwei Wang
+      email: wangyanwei@gmail.com
+      orcid: 0000-0002-8488-9833
+      url: https://research.nu.edu.kz/en/persons/yanwei-wang/
+      affiliations:
+        - School of Engineering, Nazarbayev University, Astana, Kazakhstan
+  license:
+    content: CC-BY-4.0
+    code: MIT
+  github: https://github.com/ktwyw/polyphys
+  keywords:
+    - polymer physics
+    - computational polymer science
+    - Flory-Huggins
+    - rubber elasticity
+    - reptation
+    - viscoelasticity
+    - glass transition
+    - polymer crystallization
+    - polyelectrolytes
+    - learning by computing
+  exclude:
+    - README.md
+    - CHANGELOG.md
+    - CONTRIBUTING.md
+    - DATA_LICENSE.md
+    - course/**
+    - examples/**
+    - showcase/**
+    - _build/**
+  toc:
+    - file: docs/intro.md
+    - title: "Part I — Chain Architecture, Statistics & Single-Molecule Elasticity"
+      children:
+        - file: notebooks/part1_chains_elasticity/00_polymer_units_and_molar_mass.ipynb
+        - file: notebooks/part1_chains_elasticity/01_polymerization_kinetics_and_gelation.ipynb
+        - file: notebooks/part1_chains_elasticity/02_ideal_chains_and_architectures.ipynb
+        - file: notebooks/part1_chains_elasticity/03_real_chains_blobs_and_saw.ipynb
+        - file: notebooks/part1_chains_elasticity/04_single_chain_elasticity_and_wlc.ipynb
+    - title: "Part II — Solution Thermodynamics, Characterization & Self-Assembly"
+      children:
+        - file: notebooks/part2_solutions_blends/05_flory_huggins_phase_equilibria.ipynb
+        - file: notebooks/part2_solutions_blends/06_dilute_semidilute_characterization.ipynb
+        - file: notebooks/part2_solutions_blends/07_blends_interfaces_and_spinodal.ipynb
+        - file: notebooks/part2_solutions_blends/08_block_copolymers_and_leibler_rpa.ipynb
+    - title: "Part III — Networks, Chain Dynamics & Viscoelastic Rheology"
+      children:
+        - file: notebooks/part3_networks_dynamics/09_rubber_networks_and_swelling.ipynb
+        - file: notebooks/part3_networks_dynamics/10_rouse_zimm_and_brownian_dynamics.ipynb
+        - file: notebooks/part3_networks_dynamics/11_entanglements_and_tube_reptation.ipynb
+        - file: notebooks/part3_networks_dynamics/12_linear_viscoelasticity_prony_and_tts.ipynb
+    - title: "Part IV — Glass Transition, Semicrystalline Solids, Polyelectrolytes & Design"
+      children:
+        - file: notebooks/part4_transitions_design/13_glass_transition_free_volume_and_ageing.ipynb
+        - file: notebooks/part4_transitions_design/14_semicrystalline_polymers_and_kinetics.ipynb
+        - file: notebooks/part4_transitions_design/15_polyelectrolytes_and_design_capstone.ipynb
+    - title: "Worked Solutions"
+      children:
+        - file: solutions/part1_chains_elasticity/00_polymer_units_and_molar_mass_solutions.ipynb
+        - file: solutions/part1_chains_elasticity/01_polymerization_kinetics_and_gelation_solutions.ipynb
+        - file: solutions/part1_chains_elasticity/02_ideal_chains_and_architectures_solutions.ipynb
+        - file: solutions/part1_chains_elasticity/03_real_chains_blobs_and_saw_solutions.ipynb
+        - file: solutions/part1_chains_elasticity/04_single_chain_elasticity_and_wlc_solutions.ipynb
+        - file: solutions/part2_solutions_blends/05_flory_huggins_phase_equilibria_solutions.ipynb
+        - file: solutions/part2_solutions_blends/06_dilute_semidilute_characterization_solutions.ipynb
+        - file: solutions/part2_solutions_blends/07_blends_interfaces_and_spinodal_solutions.ipynb
+        - file: solutions/part2_solutions_blends/08_block_copolymers_and_leibler_rpa_solutions.ipynb
+        - file: solutions/part3_networks_dynamics/09_rubber_networks_and_swelling_solutions.ipynb
+        - file: solutions/part3_networks_dynamics/10_rouse_zimm_and_brownian_dynamics_solutions.ipynb
+        - file: solutions/part3_networks_dynamics/11_entanglements_and_tube_reptation_solutions.ipynb
+        - file: solutions/part3_networks_dynamics/12_linear_viscoelasticity_prony_and_tts_solutions.ipynb
+        - file: solutions/part4_transitions_design/13_glass_transition_free_volume_and_ageing_solutions.ipynb
+        - file: solutions/part4_transitions_design/14_semicrystalline_polymers_and_kinetics_solutions.ipynb
+        - file: solutions/part4_transitions_design/15_polyelectrolytes_and_design_capstone_solutions.ipynb
+    - title: "Reference & Pedagogy"
+      children:
+        - file: docs/notation.md
+        - file: docs/THEORY.md
+        - file: docs/pedagogy.md
+        - file: docs/VALIDATION.md
+        - file: docs/references.md
+site:
+  template: book-theme
+  options:
+    logo_text: "Computational Polymer Physics"

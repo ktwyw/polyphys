@@ -62,8 +62,17 @@ def step_growth_limit(r: float) -> float:
 
 
 def monofunctional_ratio(moles_aa: float, moles_bb: float, moles_monofunctional: float = 0.0) -> float:
-    """Effective stoichiometric ratio r = N_A / (N_B + 2 N_B') with a monofunctional additive B'."""
-    return 2 * moles_aa / (2 * moles_bb + 2 * moles_monofunctional)
+    """Effective stoichiometric ratio r = N_A / (N_B + 2 N_B') with a monofunctional B' chain stopper."""
+    if moles_aa <= 0.0 or moles_bb < 0.0 or moles_monofunctional < 0.0:
+        raise ValueError("moles_aa must be positive and moles_bb, moles_monofunctional non-negative.")
+    n_a = 2.0 * moles_aa
+    n_b = 2.0 * moles_bb
+    if n_a > n_b + moles_monofunctional + 1e-15 * max(1.0, n_a):
+        raise ValueError(
+            "monofunctional_ratio requires A groups not to exceed total B + B' groups "
+            "(2 * moles_aa <= 2 * moles_bb + moles_monofunctional) so B' caps the excess group."
+        )
+    return n_a / (n_b + 2.0 * moles_monofunctional)
 
 
 def gel_point(f: float, r: float = 1.0, rho: float = 1.0) -> float:
@@ -161,17 +170,21 @@ def half_life(kd: float) -> float:
 
 def arrhenius(k0: float, activation_energy: float, temperature: float) -> float:
     """k = k_0 exp(-E_a / R T) with E_a in J/mol and T in K."""
-    return k0 * math.exp(-activation_energy / (8.314462618 * temperature))
+    from .constants import R_GAS
+
+    return k0 * math.exp(-activation_energy / (R_GAS * temperature))
 
 
 # ---------------------------------------------------------------------------- living polymerisation
 def living_degree(monomer: float, initiator: float, conversion: float = 1.0) -> float:
-    """X_n = ([M]_0 / [I]_0) p for a living polymerisation (all chains start at once)."""
+    """X_n = ([M]_0 / [I]_0) p for a living polymerisation (propagated monomers per initiator)."""
     return monomer / initiator * conversion
 
 
 def living_dispersity(xn: float) -> float:
-    """Poisson dispersity 1 + (X_n - 1) / X_n^2 ~ 1 + 1/X_n."""
+    """Poisson dispersity 1 + (X_n - 1) / X_n^2 ~ 1 + 1/X_n for X_n >= 1."""
+    if xn < 1.0:
+        raise ValueError("living_dispersity requires degree of polymerisation xn >= 1.")
     return 1.0 + (xn - 1.0) / xn**2
 
 

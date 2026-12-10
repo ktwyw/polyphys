@@ -142,7 +142,7 @@ print(f"{'<R^2>/<R_g^2>, random walk':<36} {ratio_rw:>18.2f} {6.0:>12.2f}")
 print(f"{'<R^2>/<R_g^2>, SAW':<36} {ratio_saw:>18.2f} {6.25:>12.2f}")
 print(f"{'<R^2> at N = 64: pivot vs Rosenbluth':<36} {pivot_64[2]:>11.1f} +/- {pivot_64[3]:<3.1f}", end="")
 print(f" {ros.mean_r2:>8.1f} +/- {ros.sem_r2:.1f}")
-print("Excluded volume swells the chain: nu rises from 1/2 to ~0.59 (Flory's 3/5 is a remarkably good guess).")
+print("Excluded volume swells the chain: nu rises from 1/2 to ~0.59 (close to Flory's mean-field estimate 3/5).")
 print("Small-N walks bias the fitted SAW exponent slightly upward (corrections to scaling ~ N^-0.53).")
 
 with viz.style("paper"):

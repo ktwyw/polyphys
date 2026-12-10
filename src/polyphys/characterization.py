@@ -192,6 +192,8 @@ def fit_zimm(
     # extrapolate each angle to zero concentration
     zero_conc = [linear_fit(list(concentrations), [row[j] for row in kc_over_r])[1] for j in range(len(angles_deg))]
     slope_q, intercept_q, _ = linear_fit(q2, zero_conc)
+    if intercept_c + intercept_q <= 0.0 or slope_q < 0.0:
+        raise ValueError("Zimm double extrapolation requires positive zero-(q,c) intercept and non-negative q^2 slope.")
     mw = 2.0 / (intercept_c + intercept_q)  # the two intercepts should agree; average them
     rg = math.sqrt(3.0 * slope_q * mw)
     a2 = slope_c / 2.0
@@ -234,6 +236,8 @@ def osmotic_molar_mass(
     from .constants import R_GAS
 
     slope, intercept, _ = linear_fit(list(concentrations), list(reduced_pressures))
+    if intercept <= 0.0:
+        raise ValueError("Osmometry zero-concentration intercept Pi/c -> R T / M_n must be positive.")
     return R_GAS * temperature / intercept * 1e3, slope / (R_GAS * temperature)
 
 

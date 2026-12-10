@@ -4,15 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "polyphys"
-version = "0.2.0"
-description = "Elementary polymer physics in pure Python: chain statistics, solutions, networks, dynamics, viscoelasticity, glass transition and crystallisation."
+version = "1.0.0"
+description = "Computational Polymer Physics in Python: an open book of 32 executed Jupyter notebooks and a zero-dependency pure-Python library."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE", "DATA_LICENSE.md"]
 authors = [{ name = "Yanwei Wang", email = "wangyanwei@gmail.com" }]
-keywords = ["polymer physics", "polymer science", "Flory-Huggins", "rubber elasticity", "reptation", "viscoelasticity", "glass transition", "crystallization", "scattering", "education", "chemical engineering", "materials science"]
+keywords = ["polymer physics", "polymer science", "Flory-Huggins", "rubber elasticity", "reptation", "viscoelasticity", "glass transition", "crystallization", "scattering", "jupyter-book", "education", "chemical engineering", "materials science"]
 classifiers = [
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
     "Intended Audience :: Education",
@@ -25,17 +26,20 @@ dependencies = []
 [project.optional-dependencies]
 examples = ["numpy", "matplotlib"]
 dev = ["pytest>=7", "pytest-cov", "ruff"]
-notebooks = ["jupyter", "numpy", "matplotlib"]
+notebooks = ["numpy", "scipy", "matplotlib", "pillow", "nbformat>=5.9", "nbclient>=0.10", "ipykernel>=6.25"]
+book = ["jupyter-book>=2.0.0"]
 course = ["numpy", "matplotlib"]
 showcase = ["numpy", "scipy", "matplotlib", "pillow"]
 apps = ["streamlit", "numpy", "matplotlib"]
-all = ["numpy", "scipy", "matplotlib", "pillow", "streamlit", "jupyter"]
+all = ["numpy", "scipy", "matplotlib", "pillow", "streamlit", "jupyter", "nbformat>=5.9", "nbclient>=0.10", "ipykernel>=6.25"]
 
 [project.scripts]
 polyphys = "polyphys.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/ktwyw/polyphys"
+Homepage = "https://ktwyw.github.io/polyphys/"
+Documentation = "https://ktwyw.github.io/polyphys/"
+Repository = "https://github.com/ktwyw/polyphys"
 Issues = "https://github.com/ktwyw/polyphys/issues"
 Changelog = "https://github.com/ktwyw/polyphys/blob/main/CHANGELOG.md"
 "Author Profile" = "https://research.nu.edu.kz/en/persons/yanwei-wang/"
@@ -46,13 +50,32 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src/polyphys"]
+norecursedirs = ["course", "examples", "showcase", "docs", "notebooks", "solutions", "lessons", "solution_lessons", "_build"]
 addopts = "-ra --doctest-modules"
 # doctests in the package source are collected too
 
 [tool.ruff]
 line-length = 120
 target-version = "py39"
-extend-exclude = ["notebooks"]  # notebooks are checked by executing them in CI
+extend-exclude = ["notebooks", "solutions", "_build"]  # notebooks are checked by tools/check_notebooks.py
+builtins = [
+    "Image",
+    "display",
+    "plt",
+    "np",
+    "polyphys",
+    "COLORS",
+    "JOSEY_CMAP",
+    "LINE_CYCLE",
+    "figure",
+    "palette",
+    "panel_label",
+    "slope_triangle",
+    "use_style",
+    "ROOT",
+    "FIGURES",
+    "show_figure",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
@@ -60,7 +83,11 @@ select = ["E", "F", "W", "I", "B", "UP"]
 [tool.ruff.lint.per-file-ignores]
 # library modules carry long docstring equations and data tables
 "src/polyphys/**" = ["E501"]
-# teaching scripts print wide result tables from long f-strings
+# teaching scripts and canonical percent-format notebook lessons carry wide prose and result tables
+"lessons/_preamble.py" = ["E402", "E501", "F401", "I001"]
+"lessons/[0-9][0-9]_*.py" = ["B905", "E402", "E501", "E731", "I001", "UP007", "UP045"]
+"solution_lessons/[0-9][0-9]_*.py" = ["B905", "E402", "E501", "E731", "I001", "UP007", "UP045"]
+"scripts/**" = ["E501"]
 "course/**" = ["E501"]
 "showcase/**" = ["E501"]
 "examples/**" = ["E501"]

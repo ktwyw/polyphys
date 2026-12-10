@@ -39,7 +39,7 @@ for M in (1e4, 1e5, 1e6, 1e7):
     print(f"{M / 1e3:>10.0f} {r0:>9.1f} {ff:>16.1f} {mh:>9.1f} {phi_exp:>12.2e}")
 phi_mh = mh_theta.intrinsic_viscosity(1e5) * 1e5 / (ps.end_to_end_distance(1e5) * 1e-7) ** 3
 print(f"The measured theta-solvent [eta] implies Phi = {phi_mh:.2e}, between Flory's 2.5e23 and Zimm theory (2.84e23);")
-print("[eta] in mL/g is roughly the volume each gram of coils pervades - tens of mL per gram of polymer!\n")
+print("[eta] in mL/g is roughly the volume each gram of coils pervades - tens of mL per gram of polymer.\n")
 
 print("Good solvent (toluene, 25 degC): coil expansion from viscosity")
 print(

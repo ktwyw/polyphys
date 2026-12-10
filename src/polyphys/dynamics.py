@@ -146,17 +146,34 @@ class Rouse:
         return self.b**2 * math.sqrt(self.tau_R / self.tau_0) + 6.0 * self.D * (t - self.tau_R) * 1e18
 
     def monomer_msd_exact(self, t: float) -> float:
-        """Exact chain-averaged Rouse monomer MSD [nm^2]: 6 D_R t + (2 N b^2 / pi^2) sum_{p=1}^{N-1} (1 - exp(-t p^2 / tau_R)) / p^2."""
+        """Continuum Rouse chain-averaged monomer MSD [nm^2]: 6 D_R t + (2 N b^2 / pi^2) sum_{p=1}^{N-1} (1 - exp(-t p^2 / tau_R)) / p^2."""
         if t <= 0.0:
             return 0.0
-        n_modes = max(1, int(round(self.N)) - 1)
+        n_modes = max(0, int(round(self.N)) - 1)
         s = 0.0
         for p in range(1, n_modes + 1):
             s += -math.expm1(-t * p * p / self.tau_R) / (p * p)
         return 6.0 * self.D * t * 1e18 + (2.0 * self.N * self.b**2 / math.pi**2) * s
 
+    def monomer_msd_discrete(self, t: float) -> float:
+        """Exact discrete N-bead Rouse monomer MSD [nm^2] using sine eigenvalues lambda_p = 4 sin^2(p pi / (2 N)).
+
+        Recovers 6 (k_B T / zeta) t at short times and 6 D_R t + 2 R_g^2 = 6 D_R t + (N^2 - 1) b^2 / (3 N) at long times.
+        """
+        if t <= 0.0:
+            return 0.0
+        n_beads = max(1, int(round(self.N)))
+        if n_beads == 1:
+            return 6.0 * self.D * t * 1e18
+        rate_base = 3.0 * K_B * self.temperature / (self.zeta * (self.b * 1e-9) ** 2)
+        s = 0.0
+        for p in range(1, n_beads):
+            lam_p = 4.0 * math.sin(p * math.pi / (2.0 * n_beads)) ** 2
+            s += -math.expm1(-rate_base * lam_p * t) / lam_p
+        return 6.0 * self.D * t * 1e18 + (2.0 * self.b**2 / n_beads) * s
+
     def relaxation_modulus(self, t: float, chain_density: float) -> float:
-        return rouse_modulus(t, self.tau_R, chain_density, self.temperature, int(self.N))
+        return rouse_modulus(t, self.tau_R, chain_density, self.temperature, max(1, int(round(self.N))))
 
 
 # ---------------------------------------------------------------------------- Zimm model

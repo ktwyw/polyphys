@@ -151,9 +151,13 @@ class ChainSize:
 
     @property
     def radius_of_gyration(self) -> float:
-        """Approximate R_g: R / sqrt(6) for ideal chains and thermal-blob-matched globules, ~ R / 2.5 for swollen coils."""
+        """Approximate R_g: R / sqrt(6) for ideal chains and thermal-blob-matched globules, smoothly approaching R / 2.5 for swollen coils."""
         if self.regime == "swollen coil":
-            return self.size / 2.5
+            # Smoothly interpolate R_g / R from the Gaussian blob boundary 1/sqrt(6) at N = g_T
+            # to the asymptotic 3D SAW ratio 1/2.5 = 0.4 as the number of thermal blobs N / g_T grows.
+            n_blobs = max(1.0, self.N / self.thermal_blob_monomers) if math.isfinite(self.thermal_blob_monomers) and self.thermal_blob_monomers > 0.0 else math.inf
+            ratio = 0.4 + (1.0 / math.sqrt(6.0) - 0.4) * math.exp(-0.6 * (n_blobs - 1.0))
+            return self.size * ratio
         return self.size / math.sqrt(6.0)
 
 

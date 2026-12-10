@@ -4,6 +4,44 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-10
+
+### Added
+- **Open Jupyter Book 2 Textbook & GitHub Pages Website (`myst.yml`, `.github/workflows/book.yml`, `https://ktwyw.github.io/polyphys/`):**
+  16 executed chapter notebooks (`notebooks/part1..part4/00..15_*.ipynb`) and 16 executed worked-solution notebooks
+  (`solutions/part1..part4/00..15_*_solutions.ipynb`) — 32 executed Jupyter notebooks with 48 `Verify` / `Diagnose` / `Extend`
+  computational exercises built deterministically from canonical percent-format sources (`lessons/` and `solution_lessons/`)
+  via `tools/build_notebooks.py` and verified in fresh IPython kernels via `tools/check_notebooks.py --execute`.
+- **House Publication Visual Design (`polyphys.plotting` & `scripts/make_gallery.py`):** lazy-loaded boxed 1.0 pt four-spine
+  axes, four-side inward major/minor ticks, frameless legends, bold in-axes `(a)`, `(b)` panel labels, `slope_triangle`
+  scaling guides, and the 14-stop diverging `josey2024` palette adapted from Josey et al., *Nature* **636**, 635–639 (2024).
+- **Pure-Python Householder QR & Lawson–Hanson Active-Set NNLS (`solvers.lstsq_qr`, `solvers.nnls`):** zero-dependency
+  least-squares and non-negative least-squares solvers, discrete sine-mode Rouse monomer MSD (`Rouse.monomer_msd_discrete`),
+  multivalent counterion `valence` support in `effective_charge_spacing` / `osf_persistence_length`, and optional
+  Manning-renormalised `electrostatic_blob(..., manning_condensation=True)`.
+- **Book Reference Pages & Stratified Verification (`docs/intro.md`, `docs/notation.md`, `docs/pedagogy.md`,
+  `docs/references.md`, `docs/VALIDATION.md`):** complete symbol/unit convention dictionary, 15-week course & lab guide,
+  75-entry primary bibliography, and 107 stratified verification checks separated explicitly into Tier 1 (analytical/quadrature),
+  Tier 2 (synthetic inverse recovery), and Tier 3 (literature reference tables).
+
+### Fixed
+- **Mode-windowed Boltzmann superposition (`GeneralizedMaxwell.stress_history`):** integrates each Prony mode across its
+  active memory horizon $[\max(0, t - 36\tau_i), t]$ with $\ge 40$ Simpson intervals per $\tau_i$, eliminating severe short-mode
+  aliasing when $t \gg \tau_{\min}$ spans many decades.
+- **Thermodynamically passive Prony fitting (`viscoelasticity.fit_prony`):** replaced unconstrained normal-equation fitting
+  plus post-hoc negative clipping with active-set Lawson–Hanson NNLS via Householder QR so $G_i \ge 0$ is optimal without
+  residual spikes.
+- **Near-critical high-$M$ binodals & extreme Flory–Rehner deswelling (`solutions.binodal`, `rubber.equilibrium_swelling`):**
+  scaled the near-critical Landau threshold relatively to $\min(\phi_{s1}, 1 - \phi_{s2})$ so high-$M$ binodals never turn
+  negative, guarded open-interval bounds $(0, 1)$ for $N_B > N_A$, and solved concentrated Flory–Rehner equilibria in
+  $v = \ln(1 - \phi)$ so $\chi \ge 20$ never underflows `1.0 - gap == 1.0`.
+- **Parity, monotonicity, and domain guards across modules:** enforced even parity in `sphere_form_factor`, `rod_form_factor`,
+  `kratky`, `fractal_form_factor`, `complex_viscosity`, and `cox_merz_viscosity`; made `ChainSize.radius_of_gyration`
+  continuous and strictly monotonic across the good-solvent thermal-blob crossover $N = g_T$; guarded `order_disorder_chi_n`
+  at asymmetric $f \ne 0.5$, `monofunctional_ratio` stoichiometric limits, `living_dispersity(xn >= 1)`, `Rouse(N=1)` zero
+  internal modes, `log_normal` high-dispersity tails, full-precision temperature conversions above $0\ \mathrm{K}$,
+  importance-sampling ratio SEM in `simulation.sample_statistics`, and boolean rejection in `constants` and `units`.
+
 ## [0.2.0] - 2026-12-10
 
 ### Fixed

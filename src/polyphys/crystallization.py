@@ -76,6 +76,10 @@ class Avrami:
     n: float
 
     def fraction(self, t: float) -> float:
+        if t < 0.0:
+            raise ValueError("time t must be non-negative.")
+        if t == 0.0:
+            return 0.0
         return 1.0 - math.exp(-self.k * t**self.n)
 
     def time_for_fraction(self, x: float) -> float:
@@ -144,7 +148,12 @@ def gibbs_thomson(thickness: float, Tm0: float, fold_surface_energy: float, enth
     >>> round(gibbs_thomson(10.0, 418.7, 0.09, 2.8e8), 1)   # PE, 10 nm lamella
     391.8
     """
-    return Tm0 * (1.0 - 2.0 * fold_surface_energy / (enthalpy_per_volume * thickness * 1e-9))
+    if thickness <= 0.0:
+        raise ValueError("lamellar thickness must be positive.")
+    tm = Tm0 * (1.0 - 2.0 * fold_surface_energy / (enthalpy_per_volume * thickness * 1e-9))
+    if tm <= 0.0:
+        raise ValueError("Thickness is below the thermodynamic stability floor 2 sigma_e / dH (T_m <= 0 K).")
+    return tm
 
 
 def lamellar_thickness_from_tm(Tm: float, Tm0: float, fold_surface_energy: float, enthalpy_per_volume: float) -> float:
@@ -208,7 +217,10 @@ def nucleation_constant(
     """K_g = j b_0 sigma sigma_e T_m^0 / (dH k_B), j = 4 (regimes I, III) or 2 (regime II). b_0 in nm, sigma in J/m^2, dH in J/m^3."""
     from .constants import K_B
 
-    j = 2.0 if regime.upper() == "II" else 4.0
+    reg = regime.strip().upper()
+    if reg not in ("I", "II", "III"):
+        raise ValueError("regime must be 'I', 'II', or 'III'.")
+    j = 2.0 if reg == "II" else 4.0
     return j * b0 * 1e-9 * sigma * sigma_e * Tm0 / (enthalpy_per_volume * K_B)
 
 
@@ -225,9 +237,12 @@ def melting_point_depression_diluent(
     >>> round(melting_point_depression_diluent(418.7, 0.5, 0.2, 8200.0, 32.9, 100.0), 1)   # PE (per C2H4 unit)
     393.9
     """
-    inv = 1.0 / Tm0 + R_GAS * repeat_molar_volume / (enthalpy_per_mole_repeat * diluent_molar_volume) * (
-        phi_diluent - chi * phi_diluent**2
-    )
+    if not 0.0 <= phi_diluent < 1.0:
+        raise ValueError("phi_diluent must lie in [0, 1).")
+    activity_term = phi_diluent - chi * phi_diluent**2
+    if activity_term < -1e-15:
+        raise ValueError("phi_diluent - chi * phi_diluent^2 < 0 lies in the phase-separated poor-diluent regime.")
+    inv = 1.0 / Tm0 + R_GAS * repeat_molar_volume / (enthalpy_per_mole_repeat * diluent_molar_volume) * activity_term
     return 1.0 / inv
 
 

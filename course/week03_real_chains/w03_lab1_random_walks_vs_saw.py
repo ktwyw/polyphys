@@ -63,7 +63,7 @@ print("The number of SAWs grows as ~1.2 mu^N N^0.16 against 6^N random walks, so
 print(
     f"up to a slowly varying prefactor. For N = 100 only ~{(4.684 / 6) ** 100:.0e} of random walks are self-avoiding:"
 )
-print("naive sampling is hopeless.\n")
+print("direct rejection sampling becomes intractable at large N.\n")
 
 # ---------------------------------------------------------------- C. Rosenbluth SAWs
 print(f"C. Self-avoiding walks grown by the Rosenbluth method ({n_saw} walks per N, weighted averages)\n")

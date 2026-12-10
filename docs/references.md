@@ -1,0 +1,97 @@
+# References and Primary Literature
+
+This bibliography collects the textbooks, monographs, handbooks, and primary research articles cited across the 16 book chapters, `docs/THEORY.md`, `docs/VALIDATION.md`, and `polyphys` docstrings.
+
+## Core Polymer Physics, Chemistry & Rheology Textbooks
+
+- **Brandrup, J., Immergut, E. H., and Grulke, E. A. (Eds.) (1999).** *Polymer Handbook* (4th ed.). Wiley, New York.
+- **de Gennes, P.-G. (1979).** *Scaling Concepts in Polymer Physics*. Cornell University Press, Ithaca, NY.
+- **Doi, M., and Edwards, S. F. (1986).** *The Theory of Polymer Dynamics*. Oxford University Press, Oxford.
+- **Ferry, J. D. (1980).** *Viscoelastic Properties of Polymers* (3rd ed.). Wiley, New York.
+- **Flory, P. J. (1953).** *Principles of Polymer Chemistry*. Cornell University Press, Ithaca, NY.
+- **Flory, P. J. (1969).** *Statistical Mechanics of Chain Molecules*. Interscience, New York.
+- **Grosberg, A. Y., and Khokhlov, A. R. (1994).** *Statistical Physics of Macromolecules*. AIP Press, New York.
+- **Hiemenz, P. C., and Lodge, T. P. (2007).** *Polymer Chemistry* (2nd ed.). CRC Press, Boca Raton, FL.
+- **Israelachvili, J. N. (2011).** *Intermolecular and Surface Forces* (3rd ed.). Academic Press, Waltham, MA.
+- **Mark, J. E., and Erman, B. (2007).** *Rubberlike Elasticity: A Molecular Primer* (2nd ed.). Cambridge University Press, Cambridge.
+- **Odian, G. (2004).** *Principles of Polymerization* (4th ed.). Wiley-Interscience, Hoboken, NJ.
+- **Rubinstein, M., and Colby, R. H. (2003).** *Polymer Physics*. Oxford University Press, New York.
+- **Strobl, G. (2007).** *The Physics of Polymers: Concepts for Understanding Their Structures and Behavior* (3rd ed.). Springer, Berlin.
+- **Treloar, L. R. G. (1975).** *The Physics of Rubber Elasticity* (3rd ed.). Oxford University Press, Oxford.
+
+## Foundational Research Articles & Reviews
+
+- **Alfrey, T., and Price, C. C. (1947).** Relative reactivities in vinyl copolymerization. *Journal of Polymer Science*, **2**(1), 101–106.
+- **Angell, C. A. (1995).** Formation of glasses from liquids and biopolymers. *Science*, **267**(5206), 1924–1935.
+- **Avrami, M. (1939–1941).** Kinetics of phase change I–III. *Journal of Chemical Physics*, **7**, 1103–1112 (1939); **8**, 212–224 (1940); **9**, 177–184 (1941).
+- **Bates, F. S., and Fredrickson, G. H. (1999).** Block copolymers — Designer soft materials. *Physics Today*, **52**(2), 32–38.
+- **Baumann, C. G., Smith, S. B., Bloomfield, V. A., and Bustamante, C. (1997).** Ionic effects on the elasticity of single DNA molecules. *Proceedings of the National Academy of Sciences*, **94**(12), 6185–6190.
+- **Benoit, H., and Doty, P. (1953).** Light scattering from non-Gaussian chains. *Journal of Physical Chemistry*, **57**(9), 958–963.
+- **Berry, G. C., and Fox, T. G. (1968).** The viscosity of polymers and their concentrated solutions. *Advances in Polymer Science*, **5**, 261–357.
+- **Bouchiat, C., Wang, M. D., Allemand, J.-F., Strick, T., Block, S. M., and Croquette, V. (1999).** Estimating the persistence length of a worm-like chain molecule from force-extension measurements. *Biophysical Journal*, **76**(1), 409–413.
+- **Broseta, D., Fredrickson, G. H., Helfand, E., and Leibler, L. (1990).** Molecular weight and polydispersity effects at polymer–polymer interfaces. *Macromolecules*, **23**(1), 132–139.
+- **Bustamante, C., Marko, J. F., Siggia, E. D., and Smith, S. (1994).** Entropic elasticity of $\lambda$-phage DNA. *Science*, **265**(5178), 1599–1600.
+- **Cahn, J. W., and Hilliard, J. E. (1958).** Free energy of a nonuniform system. I. Interfacial free energy. *Journal of Chemical Physics*, **28**(2), 258–267.
+- **Carothers, W. H. (1936).** Polymers and polyfunctionality. *Transactions of the Faraday Society*, **32**, 39–49.
+- **Clisby, N. (2010).** Accurate estimate of the critical exponent $\nu$ for self-avoiding walks via a fast implementation of the pivot algorithm. *Physical Review Letters*, **104**(5), 055702.
+- **Cohen, A. (1991).** A Padé approximant to the inverse Langevin function. *Rheologica Acta*, **30**(3), 270–273.
+- **Cox, W. P., and Merz, E. H. (1958).** Correlation of dynamic and steady flow viscosities. *Journal of Polymer Science*, **28**(118), 619–622.
+- **de Gennes, P.-G. (1971).** Reptation of a polymer chain in the presence of fixed obstacles. *Journal of Chemical Physics*, **55**(2), 572–579.
+- **Debye, P. (1947).** Molecular-weight determination by light scattering. *Journal of Physical and Colloid Chemistry*, **51**(1), 18–32.
+- **des Cloizeaux, J. (1975).** The Lagrangian theory of polymer solutions at intermediate concentrations. *Journal de Physique (Paris)*, **36**(4), 281–291.
+- **Dobrynin, A. V., and Rubinstein, M. (2005).** Theory of polyelectrolytes in solutions and at surfaces. *Progress in Polymer Science*, **30**(11), 1049–1118.
+- **Doolittle, A. K. (1951).** Studies in Newtonian flow. II. The dependence of the viscosity of liquids on free-space. *Journal of Applied Physics*, **22**(12), 1471–1475.
+- **Einstein, A. (1905).** Über die von der molekularkinetischen Theorie der Wärme geforderte Bewegung von in ruhenden Flüssigkeiten suspendierten Teilchen. *Annalen der Physik*, **322**(8), 549–560.
+- **Fetters, L. J., Lohse, D. J., Richter, D., Witten, T. A., and Zirkel, A. (1994).** Connection between polymer molecular weight, density, chain dimensions, and melt viscoelastic properties. *Macromolecules*, **27**(17), 4639–4647.
+- **Flory, P. J. (1940).** Molecular size distribution in ethylene oxide polymers. *Journal of the American Chemical Society*, **62**(6), 1561–1565.
+- **Flory, P. J. (1941).** Molecular size distribution in three dimensional polymers. I. Gelation. *Journal of the American Chemical Society*, **63**(11), 3083–3090.
+- **Flory, P. J. (1942).** Thermodynamics of high polymer solutions. *Journal of Chemical Physics*, **10**(1), 51–61.
+- **Flory, P. J. (1949).** The configuration of real polymer chains. *Journal of Chemical Physics*, **17**(3), 303–310.
+- **Flory, P. J., and Fox, T. G. (1951).** Treatment of intrinsic viscosities. *Journal of the American Chemical Society*, **73**(5), 1904–1908.
+- **Flory, P. J., and Rehner, J. (1943).** Statistical mechanics of cross-linked polymer networks II. Swelling. *Journal of Chemical Physics*, **11**(11), 521–526.
+- **Fox, T. G. (1956).** Influence of diluent and of copolymer composition on the glass temperature of a polymer system. *Bulletin of the American Physical Society*, **1**, 123.
+- **Fox, T. G., and Flory, P. J. (1950).** Second-order transition temperatures and related properties of polystyrene. I. Influence of molecular weight. *Journal of Applied Physics*, **21**(6), 581–591.
+- **Fredrickson, G. H., and Helfand, E. (1987).** Fluctuation effects in the theory of microphase separation in block copolymers. *Journal of Chemical Physics*, **87**(1), 697–705.
+- **Freeman, S., Eddy, S. L., McDonough, M., Smith, M. K., Okoroafor, N., Jordt, H., and Wenderoth, M. P. (2014).** Active learning increases student performance in science, engineering, and mathematics. *Proceedings of the National Academy of Sciences*, **111**(23), 8410–8415.
+- **Gordon, M., and Taylor, J. S. (1952).** Ideal copolymers and the second-order transitions of synthetic rubbers. *Journal of Applied Chemistry*, **2**(9), 493–500.
+- **Graessley, W. W. (1982).** Entangled linear, branched and network polymer systems. *Advances in Polymer Science*, **47**, 67–117.
+- **Grubisic, Z., Rempp, P., and Benoit, H. (1967).** A universal calibration for gel permeation chromatography. *Journal of Polymer Science Part B: Polymer Letters*, **5**(9), 753–759.
+- **Helfand, E., and Tagami, Y. (1972).** Theory of the interface between immiscible polymers. II. *Journal of Chemical Physics*, **56**(7), 3592–3601.
+- **Hoffman, J. D., and Lauritzen, J. I. (1961).** Crystallization of bulk polymers with chain folding. *Journal of Research of the National Bureau of Standards*, **65A**(4), 297–336.
+- **Hoffman, J. D., and Weeks, J. J. (1962).** Melting process and the equilibrium melting temperature of polychlorotrifluoroethylene. *Journal of Research of the National Bureau of Standards*, **66A**(1), 13–28.
+- **Huggins, M. L. (1942).** The viscosity of dilute solutions of long-chain molecules. IV. Dependence on concentration. *Journal of the American Chemical Society*, **64**(11), 2716–2718.
+- **Huggins, M. L. (1942b).** Some properties of solutions of long-chain compounds. *Journal of Physical Chemistry*, **46**(1), 151–158.
+- **James, H. M., and Guth, E. (1943).** Theory of the elastic properties of rubber. *Journal of Chemical Physics*, **11**(10), 455–481.
+- **Josey, S. A., et al. (2024).** Record-low Antarctic sea ice in 2023 increased ocean heat loss and storms. *Nature*, **636**, 635–639. [https://doi.org/10.1038/s41586-024-08368-y](https://doi.org/10.1038/s41586-024-08368-y). *(Source of the 14-stop diverging `josey2024` palette in `polyphys.plotting`.)*
+- **Khandpur, A. K., Förster, S., Bates, F. S., Hamley, I. W., Ryan, A. J., Bras, W., Almdal, K., and Mortensen, K. (1995).** Polyisoprene-polystyrene diblock copolymer phase diagram near the order-disorder transition. *Macromolecules*, **28**(26), 8796–8806.
+- **Kirkwood, J. G., and Riseman, J. (1948).** The intrinsic viscosities and diffusion constants of flexible macromolecules in solution. *Journal of Chemical Physics*, **16**(6), 565–573.
+- **Kramers, H. A. (1946).** The behavior of macromolecules in inhomogeneous flow. *Journal of Chemical Physics*, **14**(7), 415–424.
+- **Kratky, O., and Porod, G. (1949).** Röntgenuntersuchung gelöster Fadenmoleküle. *Recueil des Travaux Chimiques des Pays-Bas*, **68**(12), 1106–1122.
+- **Lal, M. (1969).** 'Monte Carlo' computer simulations of chain molecules. I. *Molecular Physics*, **17**(1), 57–64.
+- **Lauritzen, J. I., and Hoffman, J. D. (1960).** Theory of formation of polymer crystals with folded chains in dilute solution. *Journal of Research of the National Bureau of Standards*, **64A**(1), 73–102.
+- **Lauritzen, J. I., and Hoffman, J. D. (1973).** Extension of theory of growth of chain-folded polymer crystals to large undercoolings. *Journal of Applied Physics*, **44**(10), 4340–4352.
+- **Lawson, C. L., and Hanson, R. J. (1974).** *Solving Least Squares Problems*. Prentice-Hall, Englewood Cliffs, NJ (SIAM Classics in Applied Mathematics, 1995).
+- **Leibler, L. (1980).** Theory of microphase separation in block copolymers. *Macromolecules*, **13**(6), 1602–1617.
+- **Madras, N., and Sokal, A. D. (1988).** The pivot algorithm: a highly efficient Monte Carlo method for the self-avoiding walk. *Journal of Statistical Physics*, **50**(1–2), 109–186.
+- **Manning, G. S. (1969).** Limiting laws and counterion condensation in polyelectrolyte solutions I. Colligative properties. *Journal of Chemical Physics*, **51**(3), 924–933.
+- **Manning, G. S. (1978).** The molecular theory of polyelectrolyte solutions with applications to the electrostatic properties of polynucleotides. *Quarterly Reviews of Biophysics*, **11**(2), 179–246.
+- **Marko, J. F., and Siggia, E. D. (1995).** Stretching DNA. *Macromolecules*, **28**(26), 8759–8770.
+- **Mayo, F. R., and Lewis, F. M. (1944).** Copolymerization. I. A basis for comparing the behavior of monomers in copolymerization; the copolymerization of styrene and methyl methacrylate. *Journal of the American Chemical Society*, **66**(9), 1594–1601.
+- **Mooney, M. (1940).** A theory of large elastic deformation. *Journal of Applied Physics*, **11**(9), 582–592.
+- **Neugebauer, T. (1943).** Berechnung der Lichtzerstreuung von Fadenkettenlösungen. *Annalen der Physik*, **434**(7–8), 509–533.
+- **Odijk, T. (1977).** Polyelectrolytes near the rod limit. *Journal of Polymer Science: Polymer Physics Edition*, **15**(3), 477–483.
+- **Pincus, P. (1976).** Excluded volume effects and stretched polymer chains. *Macromolecules*, **9**(3), 386–388.
+- **Rivlin, R. S. (1948).** Large elastic deformations of isotropic materials. IV. Further developments of the general theory. *Philosophical Transactions of the Royal Society of London. Series A*, **241**(835), 379–397.
+- **Rosenbluth, M. N., and Rosenbluth, A. W. (1955).** Monte Carlo calculation of the average extension of molecular chains. *Journal of Chemical Physics*, **23**(2), 356–359.
+- **Rouse, P. E. (1953).** A theory of the linear viscoelastic properties of dilute solutions of coiling polymers. *Journal of Chemical Physics*, **21**(7), 1272–1280.
+- **Russell, T. P., Hjelm, R. P., and Seeger, P. A. (1990).** Temperature dependence of the interaction parameter of polystyrene and poly(methyl methacrylate). *Macromolecules*, **23**(3), 890–893.
+- **Semenov, A. N. (1985).** Contribution to the theory of microphase layering in block-copolymer melts. *Soviet Physics JETP*, **61**(4), 733–742.
+- **Shultz, A. R., and Flory, P. J. (1952).** Phase equilibria in polymer–solvent systems. *Journal of the American Chemical Society*, **74**(19), 4760–4767.
+- **Skeist, I. (1946).** Copolymerization: the composition distribution curve. *Journal of the American Chemical Society*, **68**(9), 1781–1784.
+- **Skolnick, J., and Fixman, M. (1977).** Electrostatic persistence length of a wormlike polyelectrolyte. *Macromolecules*, **10**(5), 944–948.
+- **Stockmayer, W. H. (1943).** Theory of molecular size distribution and gel formation in branched-chain polymers. *Journal of Chemical Physics*, **11**(2), 45–55.
+- **Vogel, H. (1921).** Das Temperaturabhängigkeitsgesetz der Viskosität von Flüssigkeiten. *Physikalische Zeitschrift*, **22**, 645–646; **Fulcher, G. S. (1925).** *Journal of the American Ceramic Society*, **8**, 339–355; **Tammann, G., and Hesse, W. (1926).** *Zeitschrift für Anorganische und Allgemeine Chemie*, **156**, 245–257.
+- **Williams, M. L., Landel, R. F., and Ferry, J. D. (1955).** The temperature dependence of relaxation mechanisms in amorphous polymers and other glass-forming liquids. *Journal of the American Chemical Society*, **77**(14), 3701–3707.
+- **Zimm, B. H. (1948).** The scattering of light and the radial distribution function of high polymer solutions. *Journal of Chemical Physics*, **16**(12), 1093–1099.
+- **Zimm, B. H. (1956).** Dynamics of polymer molecules in dilute solution. *Journal of Chemical Physics*, **24**(2), 269–278.
+- **Zimm, B. H., and Stockmayer, W. H. (1949).** The dimensions of chain molecules containing branches and rings. *Journal of Chemical Physics*, **17**(12), 1301–1306.

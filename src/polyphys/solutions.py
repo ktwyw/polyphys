@@ -119,16 +119,19 @@ def binodal(N_A: float, chi: float, N_B: float = 1.0) -> tuple[float, float] | N
         swapped = binodal(N_B, chi, N_A)
         if swapped is None:
             return None
-        return 1.0 - swapped[1], 1.0 - swapped[0]
+        lo = max(1.0 - swapped[1], math.nextafter(0.0, 1.0))
+        hi = min(1.0 - swapped[0], math.nextafter(1.0, 0.0))
+        return lo, hi
 
     gaps = _spinodal_gaps(N_A, chi, N_B)
     if gaps is None:
         return None
     phi_s1, psi_s2 = gaps
     phi_s2 = 1.0 - psi_s2
-    if phi_s2 - phi_s1 < 1e-4:
-        # Within ~1e-8 of the critical point the common tangent is numerically ill-conditioned. Use the
-        # Landau expansion: the binodal is sqrt(3) times wider than the spinodal about phi_c.
+    if phi_s2 - phi_s1 < 1e-5 * min(phi_s1, psi_s2):
+        # Within a tiny relative fraction of the critical point, common-tangent equations become
+        # numerically ill-conditioned. Use the Landau expansion: the binodal is sqrt(3) times wider
+        # than the spinodal about phi_c, while remaining strictly inside (0, 1).
         mid, half = 0.5 * (phi_s1 + phi_s2), 0.5 * (phi_s2 - phi_s1)
         return mid - math.sqrt(3.0) * half, mid + math.sqrt(3.0) * half
 

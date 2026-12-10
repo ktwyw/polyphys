@@ -37,15 +37,22 @@ FLORY_EXPONENT_POOR = 1.0 / 3.0
 """Flory exponent of a collapsed globule."""
 
 
+def _real(x: float, name: str = "value") -> float:
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        raise TypeError(f"{name} must be a real number, not {type(x).__name__}.")
+    return float(x)
+
+
 def kT(temperature: float) -> float:
     """Thermal energy k_B T [J] at ``temperature`` [K].
 
     >>> round(kT(300.0) * 1e21, 3)
     4.142
     """
-    if temperature <= 0:
+    t = _real(temperature, "temperature")
+    if t <= 0:
         raise ValueError("temperature must be positive (kelvin).")
-    return K_B * temperature
+    return K_B * t
 
 
 def celsius(temperature_c: float) -> float:
@@ -54,4 +61,5 @@ def celsius(temperature_c: float) -> float:
     >>> celsius(25.0)
     298.15
     """
-    return temperature_c + KELVIN_OFFSET
+    tc = _real(temperature_c, "temperature_c")
+    return tc + KELVIN_OFFSET

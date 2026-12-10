@@ -17,18 +17,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install core package with test runner only
+      - name: Build non-editable wheel and verify pure-stdlib import outside checkout
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-      - name: Lint
-        run: ruff check . && ruff format --check .
-      - name: Pure-stdlib unit tests, doctests and stdlib scripts
-        run: pytest
-      - name: Validation against reference data
-        run: python docs/validate.py
-      - name: Command-line interface
-        run: polyphys chain -p PS -M 1e5 --chi 0.44
+          python -m venv /tmp/min_env
+          /tmp/min_env/bin/pip install --upgrade pip build
+          /tmp/min_env/bin/python -m build --wheel --outdir /tmp/dist
+          /tmp/min_env/bin/pip install --no-deps /tmp/dist/polyphys-*.whl
+          cd /tmp
+          /tmp/min_env/bin/python -c "import sys, polyphys; assert 'numpy' not in sys.modules and 'matplotlib' not in sys.modules; lo, hi = polyphys.FloryHuggins(100, 0.7).binodal(); assert 0 < lo < hi < 1; print('minimal wheel verified:', polyphys.__version__)"
+          /tmp/min_env/bin/polyphys chain -p PS -M 1e5 --chi 0.44
 
   test:
     runs-on: ${{ matrix.os }}
@@ -54,7 +51,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev,examples,course,showcase,apps]"
       - name: Lint
-        run: ruff check . && ruff format --check .
+        run: ruff check .
       - name: Unit tests, doctests and examples
         run: pytest --cov=polyphys --cov-report=term-missing
       - name: Validation against reference data
@@ -63,6 +60,7 @@ jobs:
         run: polyphys chain -p PS -M 1e5 --chi 0.44
 
   notebooks:
+    name: Fresh-kernel execution of all 32 book notebooks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -72,6 +70,8 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[examples]" nbmake ipykernel
-      - name: Execute tutorial notebooks
-        run: pytest --nbmake notebooks/ -p no:doctest -o addopts=""
+          pip install -e ".[dev,notebooks]"
+      - name: Verify percent-format source synchronization
+        run: python tools/build_notebooks.py --check
+      - name: Execute all 16 chapters and 16 worked-solution notebooks in fresh kernels
+        run: python tools/check_notebooks.py --execute

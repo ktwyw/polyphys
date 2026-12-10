@@ -168,8 +168,10 @@ def finite_chain_interfacial_width(chi: float, b: float, N: float) -> float:
 
 # ---------------------------------------------------------------------------- block copolymers
 def _g1(f: float, x: float) -> float:
-    """Debye-like function g_1(f, x) = 2 [f x + exp(-f x) - 1] / x^2."""
-    if f * x < 1e-3:  # series: the closed form loses all digits to cancellation as x -> 0
+    """Debye-like function g_1(f, x) = 2 [f x + exp(-f x) - 1] / x^2 for x = q^2 R_g^2 >= 0."""
+    if x < 0.0:
+        raise ValueError("x = q^2 R_g^2 must be non-negative.")
+    if abs(f * x) < 1e-3:  # series: the closed form loses all digits to cancellation as x -> 0
         y = f * x
         return f**2 * (1.0 - y / 3.0 + y**2 / 12.0 - y**3 / 60.0)
     return 2.0 * (f * x + math.exp(-f * x) - 1.0) / x**2
@@ -219,8 +221,20 @@ def diblock_structure_factor(q: float, f: float, N: float, chi: float, b: float)
     return math.inf if inv <= 0 else 1.0 / inv
 
 
-def order_disorder_chi_n(f: float = 0.5) -> float:
-    """Mean-field order-disorder transition (chi N)_ODT; coincides with the spinodal at f = 1/2."""
+def order_disorder_chi_n(f: float = 0.5, *, spinodal_proxy: bool = False) -> float:
+    """Mean-field order-disorder transition (chi N)_ODT.
+
+    In Leibler's (1980) fourth-order Landau expansion, the second-order ODT coincides with the
+    RPA spinodal ``(chi N)_s = 10.495`` strictly at ``f = 1/2``. For asymmetric ``f != 1/2``, a
+    cubic vertex induces a weak first-order transition to BCC spheres slightly below ``(chi N)_s(f)``;
+    pass ``spinodal_proxy=True`` (or call :func:`leibler_spinodal` directly) to evaluate the RPA
+    spinodal proxy away from ``f = 1/2``.
+    """
+    if abs(f - 0.5) > 1e-12 and not spinodal_proxy:
+        raise ValueError(
+            "Exact mean-field ODT equals the RPA spinodal only at symmetric f = 0.5; "
+            "call leibler_spinodal(f) (or pass spinodal_proxy=True) for asymmetric f != 0.5."
+        )
     return leibler_spinodal(f)
 
 
@@ -286,11 +300,10 @@ class Diblock:
 
     @property
     def period(self) -> float:
-        return (
-            weak_segregation_period(self.N, self.b, self.f)
-            if self.regime != "strong segregation"
-            else lamellar_period(self.N, self.chi, self.b)
-        )
+        if self.regime != "strong segregation":
+            return weak_segregation_period(self.N, self.b, self.f)
+        f_ratio = math.sqrt(leibler_peak_position(0.5) / leibler_peak_position(self.f))
+        return lamellar_period(self.N, self.chi, self.b) * f_ratio
 
     def structure_factor(self, q: float) -> float:
         return diblock_structure_factor(q, self.f, self.N, self.chi, self.b)

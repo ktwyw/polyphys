@@ -52,6 +52,8 @@ def wlf_viscosity(temperature: float, Tg: float, eta_g: float = 1e12, C1: float 
 def wlf_reference_shift(C1_ref: float, C2_ref: float, T_ref: float, T_new: float) -> tuple[float, float]:
     """Convert WLF constants from one reference temperature to another: C_2' = C_2 + T_new - T_ref, C_1' = C_1 C_2 / C_2'."""
     c2 = C2_ref + T_new - T_ref
+    if c2 <= 0.0:
+        raise ValueError("New reference temperature T_new must exceed the Vogel temperature T_ref - C2_ref.")
     return C1_ref * C2_ref / c2, c2
 
 
@@ -75,6 +77,8 @@ def wlf_to_vft(Tg: float, C1: float = WLF_C1, C2: float = WLF_C2) -> tuple[float
 def vft_to_wlf(B: float, T0: float, T_ref: float) -> tuple[float, float]:
     """(C_1, C_2) at reference T_ref from VFT parameters."""
     c2 = T_ref - T0
+    if c2 <= 0.0:
+        raise ValueError("Reference temperature T_ref must exceed the Vogel temperature T0.")
     return B / (math.log(10.0) * c2), c2
 
 
@@ -120,7 +124,9 @@ def free_volume_fraction(temperature: float, Tg: float, C1: float = WLF_C1, C2: 
 
 
 def doolittle_viscosity(free_volume: float, A: float = 1.0, B: float = 1.0) -> float:
-    """Doolittle equation eta = A exp(B / f)."""
+    """Doolittle equation eta = A exp(B / f) for positive free-volume fraction f > 0."""
+    if free_volume <= 0.0:
+        raise ValueError("free_volume fraction must be positive (above the Kauzmann/Vogel zero-free-volume limit).")
     return A * math.exp(B / free_volume)
 
 
@@ -178,11 +184,15 @@ def tg_cooling_rate(Tg_ref: float, rate: float, rate_ref: float, activation_ener
 
     Per decade of rate, dT_g ~ 2.303 R T_g^2 / E_a: about 3 K for E_a ~ 900 kJ/mol (typical near T_g), 7 K for 400 kJ/mol.
     """
-    return 1.0 / (1.0 / Tg_ref - 8.314462618 / activation_energy * math.log(rate / rate_ref))
+    from .constants import R_GAS
+
+    return 1.0 / (1.0 / Tg_ref - R_GAS / activation_energy * math.log(rate / rate_ref))
 
 
 def thermal_expansion_tg(volumes: Sequence[float], temperatures: Sequence[float], split_index: int) -> float:
     """T_g from the intersection of two straight lines fitted to dilatometric V(T) data below and above index ``split_index``."""
     s1, i1, _ = linear_fit(list(temperatures[:split_index]), list(volumes[:split_index]))
     s2, i2, _ = linear_fit(list(temperatures[split_index:]), list(volumes[split_index:]))
+    if abs(s1 - s2) < 1e-30:
+        raise ValueError("Glassy and rubbery thermal-expansion slopes are identical; T_g intersection is undefined.")
     return (i2 - i1) / (s1 - s2)

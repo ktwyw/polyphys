@@ -92,23 +92,32 @@ def _from_kelvin(value: float, unit: str) -> float:
 
 def convert(value: float, from_unit: str, to_unit: str) -> float:
     """Convert ``value`` between two units of the same kind (see :data:`UNITS`)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"value must be a real number, not {type(value).__name__}.")
+    val = float(value)
     if from_unit in _TEMPERATURE or to_unit in _TEMPERATURE:
         if not (from_unit in _TEMPERATURE and to_unit in _TEMPERATURE):
             raise ValueError("Cannot convert between temperature and a non-temperature unit.")
-        return round(_from_kelvin(_to_kelvin(value, from_unit), to_unit), 12)
+        kelvin = _to_kelvin(val, from_unit)
+        if kelvin < -1e-12:
+            raise ValueError(f"Temperature {value} {from_unit} lies below absolute zero (0 K).")
+        if from_unit == to_unit:
+            return val
+        return _from_kelvin(max(0.0, kelvin), to_unit)
     dim_from = _dimension_of(from_unit)
     if to_unit not in UNITS[dim_from]:
-        # concentration and density share kg/m3-type units; allow cross-table lookups of the same name
         dim_to = _dimension_of(to_unit)
         raise ValueError(f"Cannot convert {dim_from} ({from_unit}) to {dim_to} ({to_unit}).")
-    return value * UNITS[dim_from][from_unit] / UNITS[dim_from][to_unit]
+    return val * UNITS[dim_from][from_unit] / UNITS[dim_from][to_unit]
 
 
 def to_si(value: float, unit: str) -> float:
     """Convert ``value`` in ``unit`` to the SI base unit of that quantity (K for temperatures)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"value must be a real number, not {type(value).__name__}.")
     if unit in _TEMPERATURE:
         return convert(value, unit, "K")
-    return value * UNITS[_dimension_of(unit)][unit]
+    return float(value) * UNITS[_dimension_of(unit)][unit]
 
 
 def kT_in(unit: str, temperature: float = T_ROOM) -> float:

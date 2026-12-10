@@ -129,7 +129,7 @@ def wlc_force(extension: float, contour_length: float, persistence_length: float
 
 
 def wlc_extension(force: float, contour_length: float, persistence_length: float, temperature: float) -> float:
-    """Extension of a worm-like chain under force f [nm] (inverts :func:`wlc_force`)."""
+    """Extension of a worm-like chain under tensile force f [nm] (inverts :func:`wlc_force`; zero for f <= 0)."""
     if force <= 0.0:
         return 0.0
     f_hat = force * persistence_length * 1e-9 / (K_B * temperature)
@@ -151,7 +151,9 @@ def wlc_low_force_extension(
 def wlc_high_force_extension(
     force: float, contour_length: float, persistence_length: float, temperature: float
 ) -> float:
-    """Strong-stretching limit: x / L = 1 - sqrt(k T / (4 f l_p)) [nm]."""
+    """Strong-stretching asymptote: x / L = 1 - sqrt(k T / (4 f l_p)) [nm] (for f > 0; accurate when f >> k T / l_p)."""
+    if force <= 0.0:
+        raise ValueError("wlc_high_force_extension requires positive tensile force > 0.")
     return contour_length * (1.0 - math.sqrt(K_B * temperature / (4.0 * force * persistence_length * 1e-9)))
 
 

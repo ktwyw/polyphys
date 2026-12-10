@@ -35,14 +35,14 @@ $$M_n = \sum_i n_i M_i = \Big(\sum_i \frac{w_i}{M_i}\Big)^{-1},\qquad
 M_w = \frac{\sum n_i M_i^2}{\sum n_i M_i} = \sum_i w_i M_i,\qquad
 M_z = \frac{\sum n_i M_i^3}{\sum n_i M_i^2}$$
 
-$$M_v = \Big(\sum_i w_i M_i^{a}\Big)^{1/a},\qquad \text{Đ} = M_w/M_n \ge 1 .$$
+$$M_v = \Big(\sum_i w_i M_i^{a}\Big)^{1/a},\qquad \mathcal{D} = M_w/M_n \ge 1 .$$
 
 | Model distribution | Number fraction | Averages |
 |---|---|---|
-| Flory (most probable), extent $p$ | $n_x = (1-p)p^{x-1}$ | $X_n = \frac{1}{1-p}$, $X_w = \frac{1+p}{1-p}$, $\text{Đ} = 1+p$ |
-| Poisson (living), $\nu$ monomers per initiator | $n_x = \dfrac{\nu^{x-1}e^{-\nu}}{(x-1)!}$ | $X_n = \nu + 1$, $\text{Đ} = 1 + \dfrac{\nu}{(\nu+1)^2}$ |
-| Schulz–Zimm, parameter $k$ | $w(M) = \dfrac{(k/M_n)^{k+1}}{\Gamma(k+1)}M^k e^{-kM/M_n}$ | $\text{Đ} = 1 + 1/k$, $M_z = M_n (k+2)/k$ |
-| Log-normal (weight) | $\ln M \sim \mathcal N(\mu, \sigma^2)$, $\sigma^2 = \ln\text{Đ}$ | $M_w = e^{\mu + \sigma^2/2}$ |
+| Flory (most probable), extent $p$ | $n_x = (1-p)p^{x-1}$ | $X_n = \frac{1}{1-p}$, $X_w = \frac{1+p}{1-p}$, $\mathcal{D} = 1+p$ |
+| Poisson (living), $\nu$ monomers per initiator | $n_x = \dfrac{\nu^{x-1}e^{-\nu}}{(x-1)!}$ | $X_n = \nu + 1$, $\mathcal{D} = 1 + \dfrac{\nu}{(\nu+1)^2}$ |
+| Schulz–Zimm, parameter $k$ | $w(M) = \dfrac{(k/M_n)^{k+1}}{\Gamma(k+1)}M^k e^{-kM/M_n}$ | $\mathcal{D} = 1 + 1/k$, $M_z = M_n (k+2)/k$ |
+| Log-normal (weight) | $\ln M \sim \mathcal N(\mu, \sigma^2)$, $\sigma^2 = \ln\mathcal{D}$ | $M_w = e^{\mu + \sigma^2/2}$ |
 
 Continuous distributions are sampled on a logarithmic grid; a GPC trace (signal ∝ weight) is treated as a set of $w_i$.
 
@@ -68,7 +68,7 @@ $$R_p = k_p[M]\left(\frac{f k_d [I]}{k_t}\right)^{1/2},\qquad
 Mayo equation for chain transfer: $\dfrac{1}{X_n} = \dfrac{1}{X_{n,0}} + C_M + C_S\dfrac{[S]}{[M]} + C_I\dfrac{[I]}{[M]}$.
 Initiator half-life $t_{1/2} = \ln 2/k_d$; Arrhenius $k = k_0 e^{-E_a/RT}$.
 
-**Living polymerisation**: $X_n = p[M]_0/[I]_0$ with the Poisson dispersity $\text{Đ} = 1 + (X_n-1)/X_n^2$.
+**Living polymerisation**: $X_n = p[M]_0/[I]_0$ with the Poisson dispersity $\mathcal{D} = 1 + (X_n-1)/X_n^2$ for $X_n \ge 1$.
 
 **Copolymerisation** (Mayo & Lewis 1944):
 
@@ -265,10 +265,10 @@ estimated as $\tau_{CR} \approx Z\tau_{rep}$ (Graessley 1982).
 | Generalised Maxwell (Prony series) | $G(t) = G_e + \sum_i G_ie^{-t/\tau_i}$ | sums of Maxwell modes |
 
 $$\eta_0 = \sum_i G_i\tau_i,\qquad J_e^0 = \frac{\sum_i G_i\tau_i^2}{\eta_0^2},\qquad
-\tau_w = \eta_0J_e^0,\qquad \tan\delta = \frac{G''}{G'},\qquad \lvert\eta^{\ast}\rvert = \frac{\sqrt{G'^2 + G''^2}}{\omega}.$$
+\tau_w = \eta_0J_e^0,\qquad \tan\delta = \frac{G''}{G'},\qquad \lvert\eta^{\ast}\rvert = \frac{\sqrt{G'^2 + G''^2}}{\lvert\omega\rvert}.$$
 
-(For viscoelastic solids with $G_e > 0$, $\eta_0 = \infty$ and $J_e^0 = 1/G_e$.) Prony coefficients on a fixed grid of $\tau_i$ are found by linear least squares (negative moduli clipped);
-the spectrum is approximated as $H(\tau_i) \approx G_i/\Delta\ln\tau$. Boltzmann superposition (Ferry 1980):
+(For viscoelastic solids with $G_e > 0$, $\eta_0 = \infty$ and $J_e^0 = 1/G_e$.) Thermodynamically passive Prony coefficients $G_i \ge 0$ on a fixed grid of $\tau_i$ are found by active-set Non-Negative Least Squares (`solvers.nnls`, Lawson and Hanson 1974) via Householder QR;
+the continuous spectrum is approximated as $H(\tau_i) \approx G_i/\Delta\ln\tau$. Boltzmann superposition (Ferry 1980) is integrated mode-by-mode over each mode's active memory window $[\max(0, t - 36\tau_i), t]$:
 
 $$\sigma(t) = \int_0^t G(t - t') \dot\gamma(t') dt' .$$
 
@@ -329,7 +329,8 @@ the interface, $w_N = w\left[1 - \dfrac{2\ln2}{\chi N}\right]^{-1/2}$ for $\chi 
 $$\frac{N}{S(q)} = F(x, f) - 2\chi N,\qquad
 F(x,f) = \frac{g_1(1,x)}{g_1(f,x) g_1(1-f,x) - \frac14\left[g_1(1,x) - g_1(f,x) - g_1(1-f,x)\right]^2}.$$
 
-The spinodal is $(\chi N)_s = \tfrac12\min_xF(x,f)$: $10.495$ at $f = 1/2$, where the peak sits at $q^{\ast}R_g = 1.946$.
+The RPA spinodal is $(\chi N)_s = \tfrac12\min_xF(x,f)$: $10.495$ at $f = 1/2$, where the scattering peak sits at $q^{\ast}R_g = 1.946$.
+At symmetric composition $f = 1/2$, the mean-field order–disorder transition coincides with the spinodal, $(\chi N)_{\mathrm{ODT}} = (\chi N)_s = 10.495$; for asymmetric $f \ne 1/2$, a cubic vertex drives a weak first-order transition to BCC spheres slightly below $(\chi N)_s(f)$.
 Strong-segregation lamellar period $d \approx 1.1 bN^{2/3}\chi^{1/6}$ (Semenov 1985); near the ODT $d = 2\pi/q^{\ast}$.
 Morphology by minority fraction: spheres < 0.17, cylinders 0.17–0.28, gyroid 0.28–0.34, lamellae 0.34–0.50.
 

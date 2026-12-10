@@ -48,7 +48,7 @@ print(
     f"Probability that |R| > R_max/2 (= {chain.contour_length / 2:.0f} nm): {1 - probability_end_to_end_below(chain.contour_length / 2, N, b):.1e}"
 )
 print("The Gaussian tail extends beyond R_max, where the real chain cannot go; the error is negligible")
-print("because such extensions are astronomically rare for a free chain.")
+print("because such extensions are exponentially rare for an unstretched chain.")
 
 # Normalisation check by the trapezoid rule
 dr = 0.1

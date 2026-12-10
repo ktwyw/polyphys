@@ -54,7 +54,9 @@ def fit_guinier(qs: Sequence[float], intensities: Sequence[float]) -> tuple[floa
 
 
 def debye(x: float) -> float:
-    """Debye form factor of a Gaussian chain, x = q^2 R_g^2."""
+    """Debye form factor of a Gaussian chain, x = q^2 R_g^2 >= 0."""
+    if x < 0.0:
+        raise ValueError("x = q^2 R_g^2 must be non-negative.")
     if x < 1e-3:  # series: the closed form loses its digits to cancellation as x -> 0
         return 1.0 - x / 3.0 + x**2 / 12.0 - x**3 / 60.0
     return 2.0 * (math.exp(-x) - 1.0 + x) / x**2
@@ -65,20 +67,22 @@ def debye_form_factor(q: float, radius_of_gyration: float) -> float:
 
 
 def fractal_form_factor(q: float, radius_of_gyration: float, nu: float = 0.5) -> float:
-    """Power-law form factor (q R_g)^(-1/nu) for q R_g > 1 (1 otherwise): slope -2 ideal, -1.70 swollen, -1 rod."""
-    x = q * radius_of_gyration
+    """Power-law form factor (|q| R_g)^(-1/nu) for |q| R_g > 1 (1 otherwise): slope -2 ideal, -1.70 swollen, -1 rod."""
+    x = abs(q) * radius_of_gyration
     return 1.0 if x <= 1.0 else x ** (-1.0 / nu)
 
 
 def kratky(q: float, radius_of_gyration: float) -> float:
-    """Kratky function (q R_g)^2 P(q) for a Gaussian coil; plateaus at 2 for large q."""
-    x = q * radius_of_gyration
+    """Kratky function (q R_g)^2 P(q) for a Gaussian coil; plateaus at 2 for large |q|."""
+    x = abs(q) * radius_of_gyration
     return x**2 * debye(x**2)
 
 
 def sphere_form_factor(q: float, radius: float) -> float:
-    """P(q) = [3 (sin x - x cos x) / x^3]^2 with x = q R (homogeneous sphere)."""
-    x = q * radius
+    """P(q) = [3 (sin x - x cos x) / x^3]^2 with x = |q| R (homogeneous sphere)."""
+    if radius < 0.0:
+        raise ValueError("radius must be non-negative.")
+    x = abs(q) * radius
     if x < 0.02:
         return 1.0 - x**2 / 5.0 + 2.0 * x**4 / 175.0 - x**6 / 2625.0
     return (3.0 * (math.sin(x) - x * math.cos(x)) / x**3) ** 2
@@ -96,8 +100,10 @@ def _sine_integral(x: float) -> float:
 
 
 def rod_form_factor(q: float, length: float) -> float:
-    """Form factor of a thin rod, P = 2 Si(x)/x - [2 sin(x/2)/x]^2, x = q L."""
-    x = q * length
+    """Form factor of a thin rod, P = 2 Si(x)/x - [2 sin(x/2)/x]^2, x = |q| L."""
+    if length < 0.0:
+        raise ValueError("length must be non-negative.")
+    x = abs(q) * length
     if x < 0.05:
         return 1.0 - x**2 / 36.0 + x**4 / 1800.0 - x**6 / 141120.0
     si = _sine_integral(x)
@@ -122,6 +128,8 @@ def ornstein_zernike(q: float, correlation_length: float, s0: float = 1.0) -> fl
 def fit_ornstein_zernike(qs: Sequence[float], intensities: Sequence[float]) -> tuple[float, float]:
     """Fit 1/I = 1/I_0 + (xi^2 / I_0) q^2; returns (I_0, xi)."""
     slope, intercept, _ = linear_fit([q**2 for q in qs], [1.0 / i for i in intensities])
+    if intercept <= 0.0 or slope < 0.0:
+        raise ValueError("Ornstein-Zernike fit requires positive intercept 1/I_0 > 0 and non-negative slope.")
     return 1.0 / intercept, math.sqrt(slope / intercept)
 
 

@@ -114,7 +114,12 @@ with viz.style("slides"):
         artists.append((conf, lc, head, circle, label, law))
     fig.suptitle(r"Excluded volume swells a chain: $R \sim N^{0.5}$ vs $N^{0.588}$", fontsize=13, y=0.96)
     fig.text(
-        0.5, 0.03, "cubic lattice, projected; dashed circle = expected rms size", ha="center", fontsize=9, color="0.4"
+        0.5,
+        0.03,
+        "cubic lattice, projected (representative walks within 12% of rms); dashed circle = expected rms size",
+        ha="center",
+        fontsize=8.5,
+        color="0.4",
     )
 
     def draw(i):

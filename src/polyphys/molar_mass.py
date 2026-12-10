@@ -91,7 +91,9 @@ class Distribution:
         return self.moment(3) / self.moment(2)
 
     def Mv(self, a: float = 0.7) -> float:
-        """Viscosity-average molar mass for Mark-Houwink exponent ``a`` [g/mol]."""
+        """Viscosity-average molar mass for Mark-Houwink exponent ``a > 0`` [g/mol]."""
+        if a <= 0.0:
+            raise ValueError("Mark-Houwink exponent a must be positive.")
         return sum(w * m**a for w, m in zip(self.weight_fractions, self.molar_masses)) ** (1.0 / a)
 
     @property
@@ -208,6 +210,8 @@ def schulz_zimm(Mn: float, k: float, n_points: int = 800, m_max_factor: float = 
     """
     if Mn <= 0 or k <= 0:
         raise ValueError("Mn and k must be positive.")
+    if n_points < 2:
+        raise ValueError("n_points must be at least 2.")
     half_span = max(m_max_factor / math.sqrt(k), 35.0 / k)
     m_hi = Mn * (1.0 + half_span)
     if k > 4.0:
@@ -231,12 +235,14 @@ def log_normal(Mw: float, dispersity: float, n_points: int = 400) -> Distributio
     """Log-normal distribution with the given weight average and dispersity (sigma^2 = ln D)."""
     if dispersity < 1.0 or Mw <= 0:
         raise ValueError("Need Mw > 0 and dispersity >= 1.")
+    if n_points < 2:
+        raise ValueError("n_points must be at least 2.")
     if dispersity == 1.0:
         return Distribution([Mw], [1.0])
     sigma2 = math.log(dispersity)
     mu = math.log(Mw) - 0.5 * sigma2  # weight distribution: ln M ~ N(mu, sigma^2), Mw = exp(mu + sigma^2/2)
     sigma = math.sqrt(sigma2)
-    lo, hi = mu - 6 * sigma, mu + 6 * sigma
+    lo, hi = mu - sigma2 - 6.0 * sigma, mu + 2.0 * sigma2 + 6.0 * sigma
     step = (hi - lo) / (n_points - 1)
     masses = [math.exp(lo + i * step) for i in range(n_points)]
     weights = [math.exp(-((lo + i * step - mu) ** 2) / (2 * sigma2)) for i in range(n_points)]

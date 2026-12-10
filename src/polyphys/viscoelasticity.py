@@ -34,7 +34,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from ._solvers import bisect, integrate, solve_linear
+from ._solvers import bisect, integrate
 
 
 @dataclass(frozen=True)
@@ -180,10 +180,11 @@ class GeneralizedMaxwell:
         return self.loss_modulus(omega) / sm
 
     def complex_viscosity(self, omega: float) -> float:
-        """|eta*| = sqrt(G'^2 + G''^2) / omega [Pa s] (equals zero_shear_viscosity at omega = 0)."""
-        if omega == 0.0:
+        """|eta*| = sqrt(G'^2 + G''^2) / |omega| [Pa s] (equals zero_shear_viscosity at omega = 0)."""
+        w = abs(omega)
+        if w == 0.0:
             return self.zero_shear_viscosity
-        return math.hypot(self.storage_modulus(omega), self.loss_modulus(omega)) / omega
+        return math.hypot(self.storage_modulus(w), self.loss_modulus(w)) / w
 
     @property
     def zero_shear_viscosity(self) -> float:
@@ -196,14 +197,17 @@ class GeneralizedMaxwell:
         if self.G_e > 0:
             return 1.0 / self.G_e
         eta0 = self.zero_shear_viscosity
+        if eta0 <= 0.0:
+            raise ValueError("steady_state_compliance is undefined when all Prony moduli and G_e are zero.")
         return sum(g * t**2 for g, t in zip(self.moduli, self.times)) / eta0**2
 
     @property
     def terminal_time(self) -> float:
-        """Weight-average relaxation time tau_w = sum G_i tau_i^2 / sum G_i tau_i = eta_0 J_e^0."""
-        return sum(g * t**2 for g, t in zip(self.moduli, self.times)) / sum(
-            g * t for g, t in zip(self.moduli, self.times)
-        )
+        """Weight-average relaxation time tau_w = sum G_i tau_i^2 / sum G_i tau_i (= eta_0 J_e^0 when G_e = 0)."""
+        denom = sum(g * t for g, t in zip(self.moduli, self.times))
+        if denom <= 0.0:
+            raise ValueError("terminal_time is undefined when all Prony mode moduli are zero.")
+        return sum(g * t**2 for g, t in zip(self.moduli, self.times)) / denom
 
     @property
     def instantaneous_modulus(self) -> float:
@@ -222,37 +226,55 @@ class GeneralizedMaxwell:
         return None
 
     def stress_history(self, times: Sequence[float], strain_rate: Callable[[float], float]) -> list[float]:
-        """Boltzmann superposition for an arbitrary strain-rate history, integrated with Simpson's rule.
+        """Boltzmann superposition for an arbitrary strain-rate history, integrated mode-by-mode via Simpson's rule.
 
-        The step resolves the shortest relaxation time (at least 40 points per tau_min, 400 to 20000 intervals).
+        Each Prony mode ``(G_i, tau_i)`` is integrated across its active memory window
+        ``[max(0, t - 36 tau_i), t]`` with at least 40 intervals per ``tau_i``, avoiding short-mode
+        aliasing even when ``t >> tau_min`` spans many decades.
         """
-        tau_min = min(self.times)
         out = []
         for t in times:
             if t <= 0.0:
                 out.append(0.0)
                 continue
-            n = int(min(20000, max(400, 40.0 * t / tau_min)))
-            out.append(integrate(lambda tp, t=t: self.relaxation_modulus(t - tp) * strain_rate(tp), 0.0, t, n=n))
+            total = 0.0
+            if self.G_e > 0.0:
+                total += self.G_e * integrate(strain_rate, 0.0, t, n=400)
+            for g_i, tau_i in zip(self.moduli, self.times):
+                if g_i == 0.0:
+                    continue
+                a_i = max(0.0, t - 36.0 * tau_i)
+                span_tau = (t - a_i) / tau_i
+                n_i = max(200, 2 * int(math.ceil(20.0 * span_tau)))
+                total += g_i * integrate(
+                    lambda tp, t_now=t, tau=tau_i: math.exp(-(t_now - tp) / tau) * strain_rate(tp),
+                    a_i,
+                    t,
+                    n=n_i,
+                )
+            out.append(total)
         return out
 
 
 def fit_prony(
-    times: Sequence[float], moduli: Sequence[float], relaxation_times: Sequence[float], G_e: float = 0.0
+    times: Sequence[float],
+    moduli: Sequence[float],
+    relaxation_times: Sequence[float],
+    G_e: float = 0.0,
+    *,
+    l2_penalty: float = 0.0,
 ) -> GeneralizedMaxwell:
-    """Least-squares Prony fit of G(t) data on a fixed grid of relaxation times (linear problem).
+    """Constrained non-negative least-squares (Lawson-Hanson NNLS) Prony fit of G(t) on a fixed tau grid.
 
-    Negative fitted moduli are clipped to zero; use a sparse grid (about 1 mode per decade).
+    Enforces thermodynamic passivity ``G_i >= 0`` directly via active-set Householder QR rather than
+    post-hoc clipping of unconstrained normal-equation solutions.
     """
-    n = len(relaxation_times)
+    from ._solvers import nnls
+
     rows = [[math.exp(-t / tau) for tau in relaxation_times] for t in times]
     rhs = [g - G_e for g in moduli]
-    ata = [[sum(r[i] * r[j] for r in rows) for j in range(n)] for i in range(n)]
-    aty = [sum(r[i] * y for r, y in zip(rows, rhs)) for i in range(n)]
-    for i in range(n):  # tiny ridge keeps the normal equations well conditioned
-        ata[i][i] *= 1.0 + 1e-10
-    coeffs = solve_linear(ata, aty)
-    return GeneralizedMaxwell([max(c, 0.0) for c in coeffs], list(relaxation_times), G_e)
+    coeffs = nnls(rows, rhs, l2_penalty=l2_penalty)
+    return GeneralizedMaxwell(coeffs, list(relaxation_times), G_e)
 
 
 def relaxation_spectrum_approx(gm: GeneralizedMaxwell, tau: float) -> float:
@@ -271,7 +293,9 @@ def arrhenius_shift(temperature: float, reference: float, activation_energy: flo
     >>> round(arrhenius_shift(320.0, 300.0, 50e3), 4)
     0.2857
     """
-    return math.exp(activation_energy / 8.314462618 * (1.0 / temperature - 1.0 / reference))
+    from .constants import R_GAS
+
+    return math.exp(activation_energy / R_GAS * (1.0 / temperature - 1.0 / reference))
 
 
 def wlf_shift(temperature: float, reference: float, C1: float = 17.44, C2: float = 51.6) -> float:

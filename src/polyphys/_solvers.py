@@ -106,6 +106,126 @@ def solve_linear(matrix: Sequence[Sequence[float]], rhs: Sequence[float]) -> lis
     return x
 
 
+def lstsq_qr(matrix: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[float]:
+    """Solve ``min_x ||A x - b||_2`` for an overdetermined ``m x n`` matrix via Householder QR."""
+    m = len(matrix)
+    if m == 0 or len(rhs) != m:
+        raise ValueError("matrix and rhs must be non-empty and have matching row count.")
+    n = len(matrix[0])
+    if n == 0:
+        return []
+    if any(len(row) != n for row in matrix) or m < n:
+        raise ValueError("matrix must have uniform width n <= m.")
+    r_mat = [list(map(float, row)) for row in matrix]
+    qtb = [float(v) for v in rhs]
+
+    for k in range(n):
+        norm_x = math.hypot(*(r_mat[i][k] for i in range(k, m)))
+        if norm_x < 1e-300:
+            raise ValueError("Rank-deficient design matrix in Householder QR.")
+        alpha = -math.copysign(norm_x, r_mat[k][k])
+        v0 = r_mat[k][k] - alpha
+        v_norm2 = v0 * v0 + sum(r_mat[i][k] ** 2 for i in range(k + 1, m))
+        if v_norm2 == 0.0:
+            continue
+        r_mat[k][k] = alpha
+        v_tail = [r_mat[i][k] for i in range(k + 1, m)]
+        for i in range(k + 1, m):
+            r_mat[i][k] = 0.0
+        for j in range(k + 1, n):
+            dot = v0 * r_mat[k][j] + sum(v_tail[idx] * r_mat[k + 1 + idx][j] for idx in range(m - k - 1))
+            scale = 2.0 * dot / v_norm2
+            r_mat[k][j] -= scale * v0
+            for idx in range(m - k - 1):
+                r_mat[k + 1 + idx][j] -= scale * v_tail[idx]
+        dot_b = v0 * qtb[k] + sum(v_tail[idx] * qtb[k + 1 + idx] for idx in range(m - k - 1))
+        scale_b = 2.0 * dot_b / v_norm2
+        qtb[k] -= scale_b * v0
+        for idx in range(m - k - 1):
+            qtb[k + 1 + idx] -= scale_b * v_tail[idx]
+
+    x = [0.0] * n
+    for i in range(n - 1, -1, -1):
+        s = qtb[i] - sum(r_mat[i][j] * x[j] for j in range(i + 1, n))
+        x[i] = s / r_mat[i][i]
+    return x
+
+
+def nnls(matrix: Sequence[Sequence[float]], rhs: Sequence[float], *, l2_penalty: float = 0.0) -> list[float]:
+    """Solve ``min_{x >= 0} (||A x - b||_2^2 + l2_penalty ||x||_2^2)`` by Lawson-Hanson active-set QR."""
+    m = len(matrix)
+    if m == 0 or len(rhs) != m:
+        raise ValueError("matrix and rhs must have matching non-zero row count.")
+    n = len(matrix[0])
+    if any(len(row) != n for row in matrix):
+        raise ValueError("matrix rows must have uniform length.")
+    if l2_penalty < 0.0:
+        raise ValueError("l2_penalty must be non-negative.")
+
+    aug_a = [list(map(float, row)) for row in matrix]
+    aug_b = [float(v) for v in rhs]
+    if l2_penalty > 0.0:
+        lam = math.sqrt(l2_penalty)
+        for j in range(n):
+            reg_row = [0.0] * n
+            reg_row[j] = lam
+            aug_a.append(reg_row)
+            aug_b.append(0.0)
+
+    m_aug = len(aug_a)
+    x = [0.0] * n
+    passive: list[int] = []
+    active_zero = set(range(n))
+    scale = max(1.0, max((abs(v) for v in aug_b), default=1.0))
+    tol = 1e-12 * scale
+
+    for _ in range(max(30, 5 * n)):
+        res = [aug_b[i] - sum(aug_a[i][j] * x[j] for j in passive) for i in range(m_aug)]
+        if not active_zero:
+            break
+        best_j = max(active_zero, key=lambda j: sum(aug_a[i][j] * res[i] for i in range(m_aug)))
+        best_w = sum(aug_a[i][best_j] * res[i] for i in range(m_aug))
+        if best_w <= tol:
+            break
+        passive.append(best_j)
+        active_zero.remove(best_j)
+
+        while passive:
+            sub_a = [[aug_a[i][j] for j in passive] for i in range(m_aug)]
+            try:
+                if m_aug >= len(passive):
+                    z_p = lstsq_qr(sub_a, aug_b)
+                else:
+                    raise ValueError("underdetermined")
+            except ValueError:
+                # Tiny ridge fallback if columns in passive become collinear
+                k_p = len(passive)
+                ata = [[sum(sub_a[i][r] * sub_a[i][c] for i in range(m_aug)) for c in range(k_p)] for r in range(k_p)]
+                for r in range(k_p):
+                    ata[r][r] = ata[r][r] * (1.0 + 1e-12) + 1e-24
+                atb = [sum(sub_a[i][r] * aug_b[i] for i in range(m_aug)) for r in range(k_p)]
+                z_p = solve_linear(ata, atb)
+
+            if min(z_p) > 0.0:
+                for idx, j in enumerate(passive):
+                    x[j] = z_p[idx]
+                break
+
+            alpha = min(x[j] / (x[j] - z_p[idx]) for idx, j in enumerate(passive) if z_p[idx] <= 0.0)
+            for idx, j in enumerate(passive):
+                x[j] += alpha * (z_p[idx] - x[j])
+            moved = [j for j in passive if x[j] <= 1e-15 * scale]
+            if not moved:
+                bad_j = min(passive, key=lambda j: x[j])
+                moved = [bad_j]
+            for j in moved:
+                x[j] = 0.0
+                passive.remove(j)
+                active_zero.add(j)
+
+    return [max(0.0, v) for v in x]
+
+
 def polyfit(x: Sequence[float], y: Sequence[float], degree: int) -> list[float]:
     """Least-squares polynomial fit. Returns coefficients ``[c0, c1, ..., c_degree]``."""
     if len(x) != len(y) or len(x) <= degree:

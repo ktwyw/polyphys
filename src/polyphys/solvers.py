@@ -10,6 +10,28 @@ Examples
 (2.0, 1.0, 1.0)
 """
 
-from ._solvers import bisect, integrate, linear_fit, minimize_scalar, newton, polyfit, positive_root, solve_linear
+from ._solvers import (
+    bisect,
+    integrate,
+    linear_fit,
+    lstsq_qr,
+    minimize_scalar,
+    newton,
+    nnls,
+    polyfit,
+    positive_root,
+    solve_linear,
+)
 
-__all__ = ["bisect", "integrate", "linear_fit", "minimize_scalar", "newton", "polyfit", "positive_root", "solve_linear"]
+__all__ = [
+    "bisect",
+    "integrate",
+    "linear_fit",
+    "lstsq_qr",
+    "minimize_scalar",
+    "newton",
+    "nnls",
+    "polyfit",
+    "positive_root",
+    "solve_linear",
+]

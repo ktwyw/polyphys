@@ -15,7 +15,7 @@ OUTPUT = HERE / "output"
 
 def main() -> int:
     verbose = "--verbose" in sys.argv
-    include_solutions = "--solutions" in sys.argv
+    pass_solutions = "--solutions" in sys.argv
     OUTPUT.mkdir(exist_ok=True)
     src_dir = str(HERE.parent / "src")
     py_path = os.environ.get("PYTHONPATH", "")
@@ -25,11 +25,12 @@ def main() -> int:
         "PYTHONPATH": f"{src_dir}{os.pathsep}{py_path}" if py_path else src_dir,
     }
     scripts = sorted(HERE.glob("week*/w*.py"))
-    if include_solutions:
-        scripts += sorted(HERE.glob("solutions/s*.py"))
     failures = []
     for script in scripts:
-        result = subprocess.run([sys.executable, str(script)], cwd=OUTPUT, env=env, capture_output=True, text=True)
+        cmd = [sys.executable, str(script)]
+        if pass_solutions and ("midterm" in script.name or "review" in script.name):
+            cmd.append("--solutions")
+        result = subprocess.run(cmd, cwd=OUTPUT, env=env, capture_output=True, text=True)
         ok = result.returncode == 0
         print(f"[{'PASS' if ok else 'FAIL'}] {script.parent.name}/{script.name}")
         if verbose or not ok:

@@ -162,8 +162,9 @@ def sample_statistics(conformations: Sequence, weights: Sequence[float] | None =
     n_eff = 1.0 / float((w**2).sum())
     if n_eff <= 1.0 + 1e-12:
         return EnsembleStatistics(n, m_r2, math.nan, m_rg2, math.nan)
-    s_r2 = math.sqrt(float((w * (r2 - m_r2) ** 2).sum()) / (n_eff - 1.0))
-    s_rg2 = math.sqrt(float((w * (rg2 - m_rg2) ** 2).sum()) / (n_eff - 1.0))
+    bessel = n_eff / (n_eff - 1.0)
+    s_r2 = math.sqrt(bessel * float(((w**2) * (r2 - m_r2) ** 2).sum()))
+    s_rg2 = math.sqrt(bessel * float(((w**2) * (rg2 - m_rg2) ** 2).sum()))
     return EnsembleStatistics(n, m_r2, s_r2, m_rg2, s_rg2)
 
 
@@ -191,7 +192,7 @@ def rouse_dynamics(
 
     Beads obey zeta dr/dt = -k (2 r_i - r_{i-1} - r_{i+1}) + random force. Returns an array
     of shape (n_frames, N, 3) with the trajectory. The Rouse time in these units is
-    tau_R = zeta N^2 / (3 pi^2 k_spring) * (b^2 / kT) with b^2 = 3 kT / k_spring.
+    tau_R = zeta N^2 b^2 / (3 pi^2 kT) = zeta N^2 / (pi^2 k_spring) with b^2 = 3 kT / k_spring.
     """
     np = _np()
     rng = _rng(rng, seed)

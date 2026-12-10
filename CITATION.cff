@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "polyphys: elementary polymer physics in Python for teaching and practice"
+title: "Computational Polymer Physics in Python"
 type: software
 authors:
   - family-names: "Wang"
@@ -9,8 +9,9 @@ authors:
     orcid: "https://orcid.org/0000-0002-8488-9833"
     email: "wangyanwei@gmail.com"
     website: "https://research.nu.edu.kz/en/persons/yanwei-wang/"
-version: 0.2.0
+version: 1.0.0
 date-released: 2026-12-10
+url: "https://ktwyw.github.io/polyphys/"
 license:
   - MIT
   - CC-BY-4.0

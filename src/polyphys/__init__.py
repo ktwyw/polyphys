@@ -23,13 +23,16 @@ crystallization   crystallinity, Avrami kinetics, Gibbs-Thomson, Lauritzen-Hoffm
 blends            blend miscibility and phase diagrams, interfaces, block-copolymer RPA and morphologies
 scattering        form factors (Debye, sphere, rod), Guinier, Kratky, Ornstein-Zernike, RPA
 polyelectrolytes  Bjerrum and Debye lengths, Manning condensation, OSF persistence length, Donnan
+plotting          (optional, matplotlib) boxed four-spine Josey (2024) publication style for book notebooks
 simulation        (optional, numpy) random walks, self-avoiding walks, worm-like chains, Rouse dynamics
 viz               (optional, matplotlib) publication-quality figures
 units             unit conversion
 solvers           root finding, linear systems, curve fitting
 """
 
-__version__ = "0.2.0"
+import importlib
+
+__version__ = "1.0.0"
 
 from . import (  # noqa: E402
     blends,
@@ -77,16 +80,29 @@ __all__ = [
     "glass_transition",
     "ideal_chain",
     "molar_mass",
+    "plotting",
     "polyelectrolytes",
     "polymerization",
     "polymers",
     "real_chain",
     "rubber",
     "scattering",
+    "simulation",
     "single_chain",
     "solutions",
     "solvers",
     "units",
     "viscoelasticity",
+    "viz",
     "__version__",
 ]
+
+
+def __getattr__(name: str):
+    if name in ("plotting", "simulation", "viz"):
+        return importlib.import_module(f"polyphys.{name}")
+    raise AttributeError(f"module 'polyphys' has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(__all__)

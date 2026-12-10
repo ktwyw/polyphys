@@ -32,5 +32,5 @@ print("\nExperiments (Baumann et al. 1997, single-molecule stretching) find l_p 
 print("rising to ~70-80 nm at ~1 mM; OSF with the Manning-renormalised charge gives the right trend but")
 print("overshoots at very low salt (where the chain is no longer a weakly bent rod).")
 print("\nWhat this means: in buffer DNA's stiffness is mechanical (base stacking), not electrostatic. Flexible")
-print("polyelectrolytes like NaPSS change dramatically: from ~1 nm in brine to hundreds of nm at 0.1 mM, so their")
+print("polyelectrolytes like NaPSS change by two orders of magnitude: from ~1 nm in brine to hundreds of nm at 0.1 mM, so their")
 print("solution viscosity and coil size depend strongly on salt - the polyelectrolyte effect.")

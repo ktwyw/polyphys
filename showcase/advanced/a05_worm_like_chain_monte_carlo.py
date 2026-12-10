@@ -6,7 +6,7 @@ A worm-like chain (WLC) is a semiflexible filament with bending stiffness kappa 
 chain: a checkerboard Metropolis simulation (numpy, many chains in parallel) of E/kT = -kappa sum t_i.t_(i+1)
 - (f l / kT) sum t_i,z, validated against the exact transfer-matrix solution of the same discrete chain.
 The exact continuum WLC (Marko & Siggia, Macromolecules 28, 8759 (1995)) is then used to show the ~10 %
-error of their famous interpolation formula f l_p/kT = 1/(4(1 - x/L)^2) - 1/4 + x/L (Bouchiat et al. 1999).
+error of their widely used interpolation formula f l_p/kT = 1/(4(1 - x/L)^2) - 1/4 + x/L (Bouchiat et al. 1999).
 Saves wlc_monte_carlo.pdf/.png.
 
 # requires: numpy, scipy, matplotlib

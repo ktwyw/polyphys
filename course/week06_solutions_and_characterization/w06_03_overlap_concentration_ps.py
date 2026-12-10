@@ -2,7 +2,7 @@
 
 Chains start to touch when the solution concentration equals the concentration inside one coil,
     c* = M / (N_A (4/3) pi R_g^3)   ~ M^(1 - 3 nu):  M^-1/2 (theta), M^-0.76 (good solvent).
-Long chains overlap at remarkably low concentrations: a 1 % solution of a high polymer is usually
+Long chains overlap at very low concentrations: a 1 % solution of a high polymer is usually
 semidilute. A practical estimate uses the intrinsic viscosity, c* ~ 1/[eta] (the coil's hydrodynamic
 volume per mass). Definitions differ by factors of 2-3; only the scaling is sharp.
 Reading: R&C Section 1.7 and Chapter 5; Hiemenz & Lodge Chapter 9; de Gennes, Scaling Concepts, Chapter III.

@@ -1,7 +1,7 @@
 # Text, figures, and notebook outputs licence
 
 The prose text, documentation (`docs/**`), figures (`docs/images/*`), and
-executed notebook outputs (`notebooks/**`) in this repository are licensed
+executed notebook outputs (`notebooks/**` and `solutions/**`) in this repository are licensed
 under the **Creative Commons Attribution 4.0 International Licence (CC BY 4.0)**.
 
 You are free to:
@@ -21,6 +21,6 @@ Tabulated physical constants and literature reference values in
 of their original published sources (cited in `docs/THEORY.md` and
 `docs/VALIDATION.md`).
 
-All Python source code (`src/polyphys/**`, `examples/**`, `course/**`,
-`showcase/**`, `tests/**`, and code cells within the notebooks) is licensed
-under the [MIT Licence](LICENSE).
+All Python source code (`src/polyphys/**`, `lessons/**`, `solution_lessons/**`,
+`examples/**`, `course/**`, `showcase/**`, `scripts/**`, `tools/**`, `tests/**`,
+and code cells within the notebooks) is licensed under the [MIT Licence](LICENSE).

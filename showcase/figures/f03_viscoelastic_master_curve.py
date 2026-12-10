@@ -15,6 +15,8 @@ line with a label, matching marker colours across panels, and vector/raster expo
 # requires: matplotlib, numpy
 """
 
+import math
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -22,7 +24,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from polyphys import get_polymer, viz  # noqa: E402
+from polyphys import R_GAS, get_polymer, viz  # noqa: E402
 from polyphys.dynamics import plateau_modulus  # noqa: E402
 from polyphys.glass_transition import wlf_reference_shift  # noqa: E402
 from polyphys.viscoelasticity import GeneralizedMaxwell, arrhenius_shift, wlf_shift  # noqa: E402
@@ -40,17 +42,18 @@ moduli, times = [], []
 for p in range(1, 200, 2):  # reptation (Doi-Edwards)
     moduli.append(G_N * 8 / (np.pi**2 * p**2))
     times.append(tau_rep / p**2)
+g_chain = ps.density * 1e3 * R_GAS * T_REF / (M * 1e-3)
 for p in range(int(round(Z)), int(N_K) + 1):  # Rouse modes shorter than one entanglement strand
-    moduli.append(G_N / Z)
+    moduli.append(g_chain)
     times.append(tau_r / (2 * p**2))
 melt = GeneralizedMaxwell(moduli, times)
 
 C1, C2 = wlf_reference_shift(17.44, 51.6, ps.Tg, T_REF)
-E_A = 2.303 * 8.314 * C1 * T_REF**2 / C2  # Arrhenius energy with the same slope at T_ref [J/mol]
+E_A = math.log(10.0) * R_GAS * C1 * T_REF**2 / C2  # Arrhenius energy with the same slope at T_ref [J/mol]
 iso_temps = np.arange(120.0, 221.0, 20.0) + 273.15
 window = np.logspace(-1, 2, 10)
 cmap = plt.get_cmap("viridis")
-colour = {t: cmap((t - iso_temps[0]) / (iso_temps[-1] - iso_temps[0]) * 0.9) for t in iso_temps}
+colour = {t: cmap((t - iso_temps[0]) / (iso_temps[-1] - iso_temps[0])) for t in iso_temps}
 
 with viz.style("paper"):
     fig, (ax1, ax2) = viz.figure("double", aspect=0.40, ncols=2, gridspec_kw={"width_ratios": [1.35, 1]})
@@ -124,7 +127,7 @@ with viz.style("paper"):
     ax2.legend(loc="lower left")
     sm = plt.cm.ScalarMappable(
         cmap=cmap,
-        norm=plt.Normalize(iso_temps[0] - 273.15, iso_temps[0] - 273.15 + (iso_temps[-1] - iso_temps[0]) / 0.9),
+        norm=plt.Normalize(iso_temps[0] - 273.15, iso_temps[-1] - 273.15),
     )
     cb = fig.colorbar(sm, ax=ax2, pad=0.02, fraction=0.06)
     cb.set_label("isotherm temperature [°C]", fontsize="small")

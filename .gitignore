@@ -16,8 +16,9 @@ htmlcov/
 .ruff_cache/
 .mypy_cache/
 
-# Jupyter
+# Jupyter / Jupyter Book 2
 .ipynb_checkpoints/
+_build/
 
 # Editors / OS
 .vscode/
