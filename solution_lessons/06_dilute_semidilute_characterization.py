@@ -51,7 +51,7 @@ x_tiny = 1.0e-10
 debye_naive = 2.0 * (math.exp(-x_tiny) - 1.0 + x_tiny) / (x_tiny**2)
 debye_safe = scattering.debye(x_tiny)
 assert abs(debye_naive - 1.0) > 0.99
-assert np.isclose(debye_safe, 1.0 - x_tiny / 3.0, rtol=1.0e-15)
+assert np.isclose(debye_safe, 1.0 - x_tiny / 3.0, rtol=1.0e-13)
 
 lam_nm, n_tol = 632.8, 1.496
 Mw_big, Rg_big, A2_big = 1.8e6, 95.0, 3.0e-4

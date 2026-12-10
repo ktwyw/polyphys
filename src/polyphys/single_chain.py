@@ -29,8 +29,8 @@ from .constants import K_B
 
 def langevin(y: float) -> float:
     """Langevin function L(y) = coth(y) - 1/y."""
-    if abs(y) < 1e-4:
-        return y / 3.0 - y**3 / 45.0  # series expansion avoids cancellation near zero
+    if abs(y) < 1e-2:
+        return y / 3.0 - y**3 / 45.0 + 2.0 * y**5 / 945.0 - y**7 / 4725.0
     return 1.0 / math.tanh(y) - 1.0 / y
 
 

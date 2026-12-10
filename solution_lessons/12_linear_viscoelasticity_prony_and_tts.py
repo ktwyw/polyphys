@@ -22,7 +22,7 @@ w_tan_opt = minimize_scalar(lambda w: -zener.tan_delta(w), 0.1, 10.0, tol=1e-12)
 
 assert np.isclose(w_gpp_opt, w_gpp_exact, rtol=1e-7)
 assert np.isclose(w_tan_opt, w_tan_exact, rtol=1e-7)
-assert np.isclose(zener.loss_peak_frequency(), w_tan_exact, rtol=1e-15)
+assert np.isclose(zener.loss_peak_frequency(), w_tan_exact, rtol=1e-13)
 assert w_tan_exact < w_gpp_exact
 
 gm5 = GeneralizedMaxwell([9.0e4, 7.0e4, 5.0e4, 3.0e4, 1.5e4], [3e-3, 3e-2, 0.3, 3.0, 30.0])

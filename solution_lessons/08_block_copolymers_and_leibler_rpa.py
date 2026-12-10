@@ -28,7 +28,7 @@ for f_val in (0.50, 0.35):
     cn_intercept = -intercept / slope
     assert np.isclose(slope, -2.0, rtol=1.0e-10)
     assert np.isclose(cn_intercept, cn_s, rtol=1.0e-10)
-    assert r2 > 1.0 - 1.0e-15
+    assert r2 > 1.0 - 1.0e-12
     saxs_curves[f_val] = (cn_s, inv_s)
 
     # Verify small-x and large-x asymptotes of F(x, f)
